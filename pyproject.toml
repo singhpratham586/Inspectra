@@ -1,0 +1,7 @@
+[tool.ruff]
+target-version = "py313"
+line-length = 105
+exclude = [".venv", "node_modules", "dist", ".inspectra"]
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
