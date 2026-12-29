@@ -18,10 +18,11 @@ export interface Review {id:string;inspection:string;ts:string;label:Decision;re
 export interface Audit {id:number;ts:string;type:string;detail:string;model:string;inspection:string}
 export interface PublicData {models:Model[]; dataset:Dataset; samples:Sample[]}
 export interface State extends PublicData {
-  workspace:{id:string;role:string;expires:string;station:string;active:string;previous:string|null;shadow:string|null;demo:boolean;auth_enabled:boolean;training:boolean}
+  workspace:{id:string;role:string;expires:string;station:string;active:string;previous:string|null;shadow:string|null;demo:boolean;auth_enabled:boolean;training:boolean;can_switch:boolean;provider:string;retention:number}
   inspections:Inspection[]; reviews:Review[]; jobs:Job[]; events:Audit[]
   stream:{id:string;status:'playing'|'paused';speed:number;shift:boolean;index:number}
   monitoring:{model:string;n:number;errors:number;p50:number;p95:number;throughput:number;quality:number;scores:number[];reference:number[];drift:{status:'insufficient'|'stable'|'alert';distance:number;threshold:number;minimum:number;window:number};shadow:{n:number;disagreements:number};shift:{n:number;mean:number;normal_n:number;normal_mean:number}}
   investigation:{signals:{ts:string;inspection:string;lux:number;vibration:number;shift:boolean;z:number;decision:string}[];hypotheses:{title:string;evidence:string;missing:string;check:string;procedure:string;inspections:string[]}[];procedures:{id:string;title:string;text:string}[];mode:string}
 }
 export interface PageProps {page:string;state:State;act:(path:string,body:object)=>Promise<any>;go:(path:string)=>void;busy:boolean;model:Model}
+
