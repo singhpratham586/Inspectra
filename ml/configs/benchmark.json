@@ -1,0 +1,15 @@
+{
+  "dataset": "flange-v1",
+  "preprocess": "luma-bilinear-128-v1",
+  "seed": 1013,
+  "train_count": 64,
+  "validation_count": 80,
+  "test_count": 120,
+  "batch_size": 8,
+  "epochs": 18,
+  "learning_rate": 0.035,
+  "bank_size": 24,
+  "review_margin": 0.03,
+  "checkpoint": "final",
+  "device": "cpu"
+}
