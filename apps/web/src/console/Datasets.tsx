@@ -4,7 +4,10 @@ import type { PageProps } from '../types'
 import { Card, Empty, Readings, Tabs, Tag, human } from './kit'
 import './datasets.css'
 
-type Preview = { width: number, height: number, sha256: string, format: string, url: string, file: File }
+type Preview = {
+  width: number, height: number, sha256: string, format: string, url: string, file: File
+  quality: { blur: boolean, dark: boolean }
+}
 
 function ImportPreview({ act, busy, state }: PageProps) {
   const [preview, setPreview] = useState<Preview>()
@@ -27,6 +30,7 @@ function ImportPreview({ act, busy, state }: PageProps) {
   }
   const refs = state.references ?? []
   const canApprove = ['owner', 'engineer'].includes(state.workspace.role)
+  const invalid = preview?.quality.dark || preview?.quality.blur
   async function approve() {
     if (!preview) return
     const body = new FormData()
@@ -51,7 +55,7 @@ function ImportPreview({ act, busy, state }: PageProps) {
       <img className="cx-preview" src={preview.url} alt="Validated file"/>
       <div className="cx-row"><Tag value="pass">Valid {preview.format}</Tag><code>{preview.width} × {preview.height} px</code></div>
       <details><summary>File SHA-256</summary><code>{preview.sha256}</code></details>
-      {canApprove ? <>
+      {invalid ? <p className="cx-warn">Choose a brighter, sharper image before approving this part.</p> : canApprove ? <>
         <p>Approve only a correctly aligned, defect-free flange. Every subsequent experiment will include this reference in its training set.</p>
         <button className="btn primary small" disabled={busy || refs.length >= 6} onClick={approve}>Approve as normal reference</button>
       </> : <p>Only owners and engineers can approve new normal references.</p>}

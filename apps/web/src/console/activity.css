@@ -1,0 +1,22 @@
+.cx-timeline { margin-left: 6px; border-left: 1px solid var(--cx-line); }
+.cx-timeline details { padding: 0 0 24px 22px; position: relative; }
+.cx-timeline details:last-child { padding-bottom: 0; }
+.cx-timeline details::before {
+  content: '';
+  position: absolute;
+  left: -5px;
+  top: 6px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--cx-surface);
+  border: 1px solid var(--cx-brand);
+}
+.cx-timeline details[open]::before { background: var(--cx-brand); }
+.cx-timeline summary { list-style: none; padding-right: 18px; }
+.cx-timeline summary::-webkit-details-marker { display: none; }
+.cx-timeline summary::after { content: '+'; position: absolute; right: 0; top: -3px; font-size: 16px; }
+.cx-timeline details[open] summary::after { content: '−'; }
+.cx-timeline summary p { margin-top: 5px; color: var(--cx-text); }
+.cx-timeline details:not([open]) summary p { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.cx-timeline time { color: var(--cx-dim); }
