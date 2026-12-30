@@ -10,7 +10,7 @@ const origin = { x: 0, y: 0 }
 const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(max, n))
 
 /** Fit both images and their native-coordinate annotations to one shared rectangle. */
-export function LabFrame({item}: {item: Inspection}) {
+function LabFrame({item}: {item: Inspection}) {
   const [mode, setMode] = useState<Mode>('Heatmap')
   const [opacity, setOpacity] = useState(90)
   const [split, setSplit] = useState(50)
@@ -91,6 +91,23 @@ export function LabFrame({item}: {item: Inspection}) {
     else if (e.key === '0') changeZoom(1)
   }
 
+  function slide(e: PointerEvent<HTMLDivElement>) {
+    if (!e.currentTarget.hasPointerCapture(e.pointerId) || !view.current) return
+    const box = view.current.getBoundingClientRect()
+    setSplit(clamp(Math.round((e.clientX - box.left) / box.width * 100), 0, 100))
+  }
+
+  function keySlide(e: KeyboardEvent<HTMLDivElement>) {
+    const keys: Record<string, number> = {
+      ArrowLeft: split - 1, ArrowRight: split + 1, ArrowUp: split + 1, ArrowDown: split - 1,
+      Home: 0, End: 100, PageUp: split + 10, PageDown: split - 10,
+    }
+    if (Object.hasOwn(keys, e.key)) {
+      e.preventDefault()
+      setSplit(clamp(keys[e.key], 0, 100))
+    }
+  }
+
   return <>
     <div className="lab-toolbar">
       <div className="lab-modes" role="group" aria-label="Inspection view">
@@ -137,8 +154,11 @@ export function LabFrame({item}: {item: Inspection}) {
         <span className="lab-split-label" aria-hidden>Original</span>
         <span className="lab-split-label lab-right" aria-hidden>Heatmap</span>
         <span className="lab-divider" style={{left:split+'%'}} aria-hidden><ArrowLeftRight size={16}/></span>
-        <input type="range" className="lab-handle" aria-label="Original and heatmap divider" value={split} min={0} max={100}
-          aria-valuetext={split + '% original'} onChange={e => setSplit(e.target.valueAsNumber)}/>
+        <div className="lab-handle" style={{left:split+'%'}} role="slider" tabIndex={0}
+          aria-label="Original and heatmap divider" aria-valuemin={0} aria-valuemax={100}
+          aria-valuenow={split} aria-valuetext={split + '% original'}
+          onPointerDown={e => { if (e.isPrimary) e.currentTarget.setPointerCapture(e.pointerId) }}
+          onPointerMove={slide} onKeyDown={keySlide}/>
       </>}
       {pointer && <code className="lab-pointer">x {pointer.x} · y {pointer.y}</code>}
     </div>

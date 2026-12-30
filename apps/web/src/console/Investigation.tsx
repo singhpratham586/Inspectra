@@ -20,7 +20,7 @@ export default function Investigation({ state, go }: PageProps) {
       <button className="btn" onClick={() => go('/app/monitoring')}>Run a shift scenario <ArrowRight size={15}/></button>
     </div>
     <div className="cx-split">
-      <Card title="Hypotheses for human review" right={<code>{signals.length} aligned frames</code>}>
+      <Card title="Hypotheses for human review" right={<code>{signals.length} aligned {signals.length === 1 ? 'frame' : 'frames'}</code>}>
         {hypotheses.length ? <>
           <p>Ranked by matching frame count across up to 50 recent stream captures. Concurrent changes suggest checks and cannot establish a machine fault.</p>
           <div className="cx-list">
@@ -39,7 +39,7 @@ export default function Investigation({ state, go }: PageProps) {
                   setActive(active === item.procedure ? '' : item.procedure)
                   setCondition('all')
                 }}>
-                  {active === item.procedure ? 'Clear evidence filter' : 'Filter to ' + item.inspections.length + ' frames'}
+                  {active === item.procedure ? 'Clear evidence filter' : 'Filter to ' + item.inspections.length + (item.inspections.length === 1 ? ' frame' : ' frames')}
                 </button>
                 <button className="btn small" onClick={() => setQuery(item.procedure)}>
                   <Search size={13}/> Find procedure
