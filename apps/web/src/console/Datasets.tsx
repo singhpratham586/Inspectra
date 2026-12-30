@@ -4,7 +4,7 @@ import type { PageProps } from '../types'
 import { Card, Empty, Readings, Tabs, Tag, human } from './kit'
 import './datasets.css'
 
-type Preview = { width: number, height: number, sha256: string, format: string, url: string }
+type Preview = { width: number, height: number, sha256: string, format: string, url: string, file: File }
 
 function ImportPreview({ act, busy, state }: PageProps) {
   const [preview, setPreview] = useState<Preview>()
@@ -22,8 +22,20 @@ function ImportPreview({ act, busy, state }: PageProps) {
     const valid = await act('/preview', body)
     if (valid) {
       setMessage('')
-      setPreview({ ...valid, url: URL.createObjectURL(file) })
+      setPreview({ ...valid, file, url: URL.createObjectURL(file) })
     } else setMessage('Validation failed. Check the format, file size and dimensions.')
+  }
+  const refs = state.references ?? []
+  const canApprove = ['owner', 'engineer'].includes(state.workspace.role)
+  async function approve() {
+    if (!preview) return
+    const body = new FormData()
+    body.set('file', preview.file)
+    const created = await act('/references', body)
+    if (created) {
+      setMessage('Registered ' + created.id + ' for future experiments.')
+      setPreview(undefined)
+    }
   }
   return <Card title="Import preview" right={<FileImage size={17}/>}>
     <p>Check one PNG, JPEG or WebP still without changing the registered dataset. Limit 5 MiB, 64–4096 px per side and 8 MP.</p>
@@ -39,7 +51,16 @@ function ImportPreview({ act, busy, state }: PageProps) {
       <img className="cx-preview" src={preview.url} alt="Validated file"/>
       <div className="cx-row"><Tag value="pass">Valid {preview.format}</Tag><code>{preview.width} × {preview.height} px</code></div>
       <details><summary>File SHA-256</summary><code>{preview.sha256}</code></details>
+      {canApprove ? <>
+        <p>Approve only a correctly aligned, defect-free flange. Every subsequent experiment will include this reference in its training set.</p>
+        <button className="btn primary small" disabled={busy || refs.length >= 6} onClick={approve}>Approve as normal reference</button>
+      </> : <p>Only owners and engineers can approve new normal references.</p>}
     </div>}
+    <p>Approved references · {refs.length} / 6{refs.length >= 6 && ' · Workspace limit reached'}</p>
+    {refs.map(ref => <details key={ref.id}>
+      <summary>{ref.id} · {ref.width} × {ref.height} px</summary>
+      <img className="cx-preview" src={ref.image} alt="Approved normal part"/><code>{ref.sha256}</code>
+    </details>)}
   </Card>
 }
 
@@ -105,7 +126,7 @@ export default function Datasets(props: PageProps) {
         <Card title="Provenance">
           <p><strong>{dataset.source}</strong><br/>{dataset.license}</p>
           <p>Independent seeds and batch IDs separate each split. The manifest checks pixel hashes and high-frequency texture similarity to help catch duplicates.</p>
-          <p>Scratches, dents and stains have synthetic masks. Blur and lighting shifts are camera conditions, not labelled surface defects.</p>
+          <p>Scratches, dents and stains have synthetic masks. Blur and lighting shifts represent camera conditions.</p>
           <button className="btn" onClick={() => props.go('/app/training')}>View training <ArrowRight size={15}/></button>
         </Card>
         <ImportPreview {...props}/>
