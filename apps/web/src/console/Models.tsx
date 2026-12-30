@@ -85,6 +85,9 @@ function RegisterEntry({ item, props }: { item: Model, props: PageProps }) {
 export default function Models(props: PageProps) {
   const { state, go } = props
   const { workspace, monitoring } = state
+  const selected = new URLSearchParams(location.search).get('id')
+  const first = state.models.find(item => item.id === selected)
+  const ordered = first ? [first, ...state.models.filter(item => item !== first)] : state.models
   return <>
     <div className="cx-row">
       <div><h3>Station assignment</h3><p>{workspace.station} · Simulated deployment</p></div>
@@ -103,7 +106,7 @@ export default function Models(props: PageProps) {
     </details>
     {workspace.role !== 'owner' && <p>Promotion and rollback require owner access. Engineers and owners can check validation policy and run a shadow comparison.</p>}
     <div className="cx-cols">
-      {state.models.map(item => <RegisterEntry key={item.id + item.stage} item={item} props={props}/>)}
+      {ordered.map(item => <RegisterEntry key={item.id + item.stage} item={item} props={props}/>)}
     </div>
   </>
 }

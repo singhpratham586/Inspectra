@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ArrowRight, RefreshCw, Save, ShieldCheck } from 'lucide-react'
 import type { PageProps } from '../types'
 import { Card, Tag, human, stamp } from './kit'
+import { trainingHost } from './execution'
 
 const roles: Record<string, string> = {
   owner: 'Manage the station, approve promotions and roll back models.',
@@ -64,6 +65,7 @@ function Session({ state, act, busy, go }: PageProps) {
 export default function Settings(props: PageProps) {
   const { state, act, busy } = props
   const { workspace } = state
+  const host = trainingHost(workspace)
   return <div className="cx-cols">
     <div className="cx-stack">
       <Station key={workspace.station} {...props}/>
@@ -88,11 +90,15 @@ export default function Settings(props: PageProps) {
       <Card title="Integrations">
         <div className="cx-list">
           <div className="cx-row"><span>Model provider</span><code>{human(workspace.provider)} CPU</code></div>
-          <div className="cx-row"><span>Training</span><code>{workspace.training ? 'Enabled' : 'Disabled'}</code></div>
+          <div className="cx-row"><span>Training</span><code>{host.label}{host.limit ? ' · ' + host.limit + ' s limit' : ''}</code></div>
           <div className="cx-row"><span>Team sign-in</span><code>{workspace.auth_enabled ? 'Configured' : 'Unconfigured'}</code></div>
           <div className="cx-row"><span>Investigation</span><code>{human(state.investigation.mode)}</code></div>
         </div>
         <p>Images stay on this service. No external language model or live machinery is connected.</p>
+        {host.enabled ? <>
+          <p>One experiment at a time · {state.jobs.length} of 4 slots used.{host.shared && ' The site allows two concurrent runs and 32 starts per rolling 24 hours.'}</p>
+          <button className="btn" onClick={() => props.go('/app/training')}>Open training <ArrowRight size={14}/></button>
+        </> : <p>Run experiments locally to train with the included recipes.</p>}
       </Card>
     </div>
   </div>
