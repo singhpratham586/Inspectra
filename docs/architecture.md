@@ -1,0 +1,55 @@
+# Architecture and deployment
+
+[Public overview](https://inspectra-zeta.vercel.app) · [Health](https://inspectra-zeta.vercel.app/api/health) · [Readiness](https://inspectra-zeta.vercel.app/api/ready) · [OpenAPI](https://inspectra-zeta.vercel.app/openapi.json)
+
+## Request path
+
+```mermaid
+sequenceDiagram
+  participant B as Browser
+  participant A as FastAPI
+  participant D as Workspace store
+  participant M as Registered CPU models
+  B->>A: GET /api/state
+  A->>D: Resolve opaque session and isolated workspace
+  D-->>A: Active version, history and stream cursor
+  A-->>B: State and expiring media URLs
+  B->>A: Request sample, upload or stream step
+  A->>D: Read active and optional shadow pointers
+  A->>M: Verify artifact and preprocess oriented frame
+  M-->>A: Score, map, region and timing
+  A->>D: Commit evidence and ordered stage events
+  A-->>B: Result and SSE notification
+  B->>A: Reviewer label and reason
+  A->>D: Append decision without replacing prediction
+```
+
+The React and TypeScript client uses Vite, native browser controls, CSS motion and a lazy Three.js module. A static build and one same-origin Python service avoid a second application server, cross-site cookies and API keys in the client. The diagram on the public page is interactive. The inference code depends on NumPy and Pillow. The reference methods are small enough to run on CPU. A Python process handles local fitting separately.
+
+### Durable boundaries
+
+| Capability | Vercel release | Local installation |
+| --- | --- | --- |
+| Web | Edge-served build of apps/web | Same compiled bundle through FastAPI |
+| API | Python 3.13, 60-second function configuration | Single Uvicorn process |
+| State | Neon Postgres, scoped queries and advisory write lock | SQLite WAL and transactional writes |
+| Private media | Binary large objects, access-controlled metadata, cascade cleanup | Files under the workspace directory |
+| Registry | Two immutable release checkpoints from Git, per-session pointers | Release pair plus private candidate directories |
+| Jobs | Fitting disabled, real inference and validation on request | Durable job table and one supervised fitting subprocess |
+| Line | On-demand ticks from SSE and state requests | Independent scheduler thread |
+
+The local queue is deliberately single-host. Each fit freezes its reference list and records progress. A restart surfaces interrupted jobs for explicit retry. Concurrent requests keep using the last approved model. The database is the authority for history, jobs and version pointers. Adding independent worker hosts would require distributed ownership, coordination and shared candidate storage.
+
+### Release and rollback
+
+1. The public repository is [singhpratham586/Inspectra](https://github.com/singhpratham586/Inspectra), with production tracking main. The [Vercel configuration](../vercel.json) builds the UI and routes API paths and Swagger to [the ASGI function](../api/index.py). Server dependencies are pinned at the repository root. The static homepage has no local API fallback.
+2. Use a dedicated Postgres database and supply DATABASE_URL as a sensitive Vercel production variable. The deployed demo uses Neon. Keep private sessions and credentials out of Git. The production database is not shared with previews or CI. The [function entrypoint](../api/index.py) uses temporary space only for disposable operations. Without persistent storage, the public specimen preview can run but workspace state fails closed.
+3. Versioned [migrations](../services/api/migrations) run under a transaction on initialization. The [Postgres adapter](../services/api/postgres.py) converts the small shared schema and installs the media cleanup trigger. For incompatible migrations, snapshot first and use an additive rollout so the prior build can still read the schema.
+4. Verify [readiness](https://inspectra-zeta.vercel.app/api/ready), then run `python -m scripts.smoke https://inspectra-zeta.vercel.app`. The script uses new demo cookies only. To run browser checks against the release, set BASE_URL to the same origin before running the web tests.
+5. For an application incident, use Vercel's deployment history to promote a previously verified deployment whose database contract remains compatible. Re-run readiness and smoke checks. Restoring a release does not undo data writes. For an inspection-model change, use the registry's rollback operation. See [API roles and recovery](api.md).
+
+### Deployment constraints
+
+This portfolio uses Vercel Hobby and Neon Free. Training is available from a local checkout. Serverless execution can incur cold-start latency, and an inactive browser may stop advancing a line. The application limits inference concurrency per instance and emits reconnectable SSE. There is no continuous background service on Vercel. Use small non-sensitive uploads. The public demo uses deterministic investigation templates. A GPU, paid LLM, external object bucket, Redis and MLflow are unnecessary for this one-station scope.
+
+Provider references include [Vercel Python functions](https://vercel.com/docs/functions/runtimes/python), [function limits](https://vercel.com/docs/functions/limitations), [Hobby](https://vercel.com/docs/plans/hobby) and [Neon plans](https://neon.com/docs/introduction/plans).
