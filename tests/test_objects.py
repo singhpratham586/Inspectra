@@ -1,5 +1,6 @@
 import pytest
-from services.api import objects, db
+
+from services.api import db, objects
 
 
 def test_media_scope_and_cleanup(tmp_path, monkeypatch):
@@ -15,4 +16,3 @@ def test_media_scope_and_cleanup(tmp_path, monkeypatch):
     with pytest.raises(FileNotFoundError):
         objects.get("ws-two", "../db.sqlite")
     assert objects.get("ws-two", "scan.png") == b"bc"
-

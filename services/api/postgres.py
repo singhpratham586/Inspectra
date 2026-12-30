@@ -1,4 +1,5 @@
 """Single-station Postgres adapter for the serverless demo."""
+
 import os
 import re
 from contextlib import contextmanager
@@ -24,10 +25,15 @@ def rows(cur):
 
 @lru_cache(maxsize=1)
 def pool():
-    return ConnectionPool(os.environ["DATABASE_URL"], min_size=0, max_size=5, max_idle=30,
-                          timeout=12, kwargs={"row_factory": rows, "connect_timeout": 8,
-                                             "prepare_threshold": None},
-                          check=ConnectionPool.check_connection)
+    return ConnectionPool(
+        os.environ["DATABASE_URL"],
+        min_size=0,
+        max_size=5,
+        max_idle=30,
+        timeout=12,
+        kwargs={"row_factory": rows, "connect_timeout": 8, "prepare_threshold": None},
+        check=ConnectionPool.check_connection,
+    )
 
 
 class Queries:
@@ -39,11 +45,11 @@ class Queries:
         sql = sql.replace("?", "%s")
         if "rowid" in sql.lower():
             order = "id" if "FROM models" in sql else "ts"
-            sql = re.sub(r"\browid\b", order, sql, flags=re.I)
+            sql = re.sub(r"\browid\b", order, sql, flags=re.IGNORECASE)
         return self.conn.execute(sql, params)
 
 
-_active = ContextVar('active_transaction', default=None)
+_active = ContextVar("active_transaction", default=None)
 
 
 @contextmanager
@@ -85,5 +91,3 @@ def initialize():
             AS $$ BEGIN PERFORM lo_unlink(OLD.object_id); RETURN OLD; END; $$""")
         c.execute("""CREATE OR REPLACE TRIGGER release_media AFTER DELETE ON media
             FOR EACH ROW EXECUTE FUNCTION release_object()""")
-
-
