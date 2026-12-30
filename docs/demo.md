@@ -34,4 +34,12 @@ Open [Training](https://inspectra-zeta.vercel.app/app/training). Use the existin
 
 Compare validation F1, recall and cutoff on the 80 validation images. Choose **Inspect with model**, select **Scratch** and run an inspection. Check the recorded model ID against **View registry**. The station assignment changes only after owner approval. New versions have no locked test results. If shared capacity is full, try again later or use [local setup](../README.md#local-setup).
 
-To reset your anonymous session, choose **Settings → Reset demo → Delete my demo**. This removes only that workspace and its associated evidence. Avoid uploading any confidential factory material to a public portfolio demo.
+## 6. Train on your own images
+
+1. Open [Upload dataset](https://inspectra-zeta.vercel.app/app/datasets?import=1), name the product and choose **Create dataset**. Pick 8–128 distinct, defect-free normal photos. Use **Files** or **Folder** under **Normal images**. Keep the product, angle, framing and lighting consistent. Select only a single class per group. A folder picker may include subfolders.
+2. The browser accepts PNG, JPEG and WebP stills up to 3.75 MiB each, 64–4096 pixels per side and 8 MP. Images are uploaded in batches, oriented and converted to 128 × 128 grayscale. Duplicate normalized pixels are rejected within a dataset. Check the thumbnails and remove mistakes. Earlier accepted batches remain available on refresh.
+3. If you leave **Validation normals** empty, the app holds out 20% of the normals, rounded up. For a separate validation set, add 2–32 normal images from another capture session. Optionally add 1–32 known defects to **Validation defects**. Neither validation group contributes to fitted weights.
+4. Review the counts and choose **Freeze dataset → Confirm split**. Then choose **Train on dataset**. Check the dataset name before starting a patch memory fit or an 18-epoch reconstruction run. A custom run uses only that version of your dataset. The benchmark images and approved flange references stay separate.
+5. Use **Inspect with model** to score a reserved image or **Upload image** to inspect a new part. Check the heatmap, score, threshold and model ID. The registry lets you repeat validation. A small validation set can give unreliable estimates. With no labelled defects, only false alarms and the cutoff are available for evaluation.
+
+Each demo supports two datasets and four experiments during its 24-hour session. You can delete a dataset until a job references it. To clear trained versions and their evidence, choose **Settings → Reset demo → Delete my demo**. This removes only that workspace and its associated evidence. Keep your source files and avoid uploading confidential factory material.

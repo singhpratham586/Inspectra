@@ -309,7 +309,13 @@ export default function Workspace() {
         <div className="deskbody">
           <div className="page-title row between wrap">
             <div>
-              <div className="eyebrow">{state.dataset.name} · Synthetic</div>
+              <div className="eyebrow">
+                {page === 'inspect' && model.custom
+                  ? 'Private dataset · ' + model.dataset_name
+                  : ['datasets', 'training', 'evaluation', 'models'].includes(page)
+                    ? 'Model engineering'
+                    : state.dataset.name + ' · Synthetic'}
+              </div>
               <h1>{title}</h1>
             </div>
             <div className="row">
@@ -322,7 +328,7 @@ export default function Workspace() {
                 >
                   {state.models.map((m) => (
                     <option value={m.id} key={m.id}>
-                      {m.id}
+                      {m.dataset_name ? m.dataset_name + ' · ' + m.id : m.id}
                     </option>
                   ))}
                 </select>

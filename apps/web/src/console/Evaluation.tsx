@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { LockKeyhole, RotateCcw, SlidersHorizontal } from 'lucide-react'
 import type { Metrics, Model, PageProps } from '../types'
-import { Card, Empty, Tabs, fixed, pct } from './kit'
+import { Card, Empty, Readings, Tabs, fixed, pct } from './kit'
 import { atThreshold, precisionRecall } from './metrics'
 import './evaluation.css'
 
@@ -24,7 +24,7 @@ function Comparison({ a, b, tuned, thresholds, split }: {
           {(['precision', 'recall', 'f1', 'fpr', 'fnr', 'review_rate'] as const).map((field, i) =>
             <tr key={field}>
               <td>{['Precision', 'Recall', 'F1', 'False positive', 'False negative', 'Review rate'][i]}</td>
-              {tuned.map((t, j) => <td key={j}>{pct(t[field])}</td>)}
+              {tuned.map((t, j) => <td key={j}>{[a,b][j].calibration === 'normal' && !['fpr', 'review_rate'].includes(field) ? '—' : pct(t[field])}</td>)}
             </tr>
           )}
           {(['auroc','ap','iou'] as const).map((field, i) =>
@@ -111,10 +111,32 @@ function Analysis({ model, data, threshold }: { model: Model, data: Metrics, thr
   </div>
 }
 
-export default function Evaluation({ state, model }: PageProps) {
+function PrivateReport({item, threshold, go}: {item: Model, threshold: number, go: PageProps['go']}) {
+  const m = atThreshold(item.validation.rows, threshold)
+  return <Card title={item.dataset_name} right={<span className="cx-tagline">Private validation</span>}>
+    <code>{item.id}</code>
+    <Readings items={[
+      ['Validation images', m.n], ['False alarms', m.fp + ' / ' + (m.fp + m.tn)],
+      ['False positive rate', pct(m.fpr)], ['Cutoff', fixed(threshold, 4)],
+    ]}/>
+    {item.calibration === 'normal' ? <p>Validation contains only normal images. Measuring precision, recall and F1 requires labelled defects.</p> : <>
+      <Readings items={[[ 'Precision', pct(m.precision) ], ['Recall', pct(m.recall)], ['F1', pct(m.f1)]]}/>
+      <Matrix counts={m} id={item.id} accent={tones[0]}/>
+    </>}
+    <Analysis model={item} data={item.validation} threshold={threshold}/>
+    <div className="cx-actions">
+      <button className="btn small" onClick={() => go('/app/inspect?model=' + item.id)}>Inspect with model</button>
+      <button className="btn small" onClick={() => go('/app/training?dataset=' + item.dataset)}>Train another version</button>
+    </div>
+  </Card>
+}
+
+export default function Evaluation({ state, model, go }: PageProps) {
+  const target = new URLSearchParams(location.search).get('model')
+  const initial = state.models.find(m => m.id === target) ?? model
   const [split, setSplit] = useState<Split>('validation')
-  const [left, setLeft] = useState(model.id)
-  const [right, setRight] = useState(state.models.find(m => m.id !== model.id)?.id ?? '')
+  const [left, setLeft] = useState(initial.id)
+  const [right, setRight] = useState(state.models.find(m => m.id !== initial.id && m.dataset === initial.dataset)?.id ?? '')
   const [cuts, setCuts] = useState<Record<string, number>>({})
   const locked = split === 'locked test'
   const a = state.models.find(m => m.id === left) ?? model
@@ -134,7 +156,7 @@ export default function Evaluation({ state, model }: PageProps) {
   const comparable = dataReady && a.dataset === b.dataset && scores[0]?.n === scores[1]?.n &&
     (locked || scores[0]!.rows.every((row, i) => row.id === scores[1]!.rows[i]?.id))
   const counts: Counts[] = comparable
-    ? scores.map((s, i) => locked ? s! : atThreshold(s!.rows, thresholds[i]))
+    ? scores.map((s, i) => locked ? s! as Counts : atThreshold(s!.rows, thresholds[i]))
     : []
   return <>
     <Card title={locked ? <span className="cx-actions"><LockKeyhole size={17}/>Frozen report</span> :
@@ -145,7 +167,7 @@ export default function Evaluation({ state, model }: PageProps) {
           <label className="cx-field">
             <span style={{color: tones[i]}}>Model {i === 0 ? 'A' : 'B'}</span>
             <select value={m.id} onChange={e => choose(i, e.target.value)}>
-              {state.models.map(item => <option key={item.id} value={item.id}>{item.id} · {item.stage}</option>)}
+              {state.models.map(item => <option key={item.id} value={item.id}>{item.dataset_name ?? item.stage} · {item.id}</option>)}
             </select>
           </label>
           <div>
@@ -163,12 +185,17 @@ export default function Evaluation({ state, model }: PageProps) {
           </div>
         </div>)}
       </div>
-      <p>{state.dataset.name} · Synthetic · {locked ?
+      <p>{a.custom || b.custom ? 'Private validation' : state.dataset.name + ' · Synthetic'} · {locked ?
         'Final results use the thresholds frozen before test. New candidates may have validation results only.' :
         'Cached validation scores. These cutoffs only affect this comparison. Predictions and model settings stay unchanged.'}</p>
     </Card>
     {!dataReady ? <Empty>Evaluation unavailable for this selection. Choose another version or split.</Empty> :
-      !comparable ? <Empty>These runs do not share the same evaluation split.</Empty> : <>
+      !comparable ? <>
+        <Empty>Choose two models trained on the same dataset to compare their validation scores.</Empty>
+        {models.map((item,i) => item.custom && <PrivateReport key={item.id} item={item} threshold={thresholds[i]} go={go}/>)}
+      </> : a.calibration === 'normal' ? <div className="cx-cols">
+        {models.map((item,i) => <PrivateReport key={item.id} item={item} threshold={thresholds[i]} go={go}/>)}
+      </div> : <>
         <div className="cx-cols">
           <Comparison a={a} b={b} split={split} tuned={counts} thresholds={thresholds}/>
           <div className="cx-stack">
@@ -182,7 +209,7 @@ export default function Evaluation({ state, model }: PageProps) {
           {!locked && <Curve models={models} tuned={counts}/>}
           {scores.every(s => s?.rows?.length) && <Card title="Recall by defect">
             {models.map((m, i) => <Analysis key={m.id} model={m} data={scores[i]!} threshold={thresholds[i]}/>)}
-            <p>Counts cover only this synthetic split. Small groups may give unstable rates.</p>
+            <p>Counts cover only this split. Small groups may give unstable rates.</p>
           </Card>}
         </div>
       </>}

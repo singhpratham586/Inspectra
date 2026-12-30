@@ -53,7 +53,7 @@ def media(key: str, layer: Literal["image", "heatmap"], request: Request, until:
     with db.transaction() as conn:
         row = conn.execute("SELECT result FROM runs WHERE ws=? AND id=?", (user.ws, key)).fetchone()
         run = json.loads(row["result"]) if row else None
-    if run and run["sample"] != "upload":
+    if run and run["sample"] != "upload" and not run["sample"].startswith("img-"):
         frame = synthetic_frame(run["sample"])
         if run.get("gain") is not None:
             frame = ImageEnhance.Brightness(frame).enhance(run["gain"])

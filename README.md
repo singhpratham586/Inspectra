@@ -22,9 +22,15 @@ This is a computer vision portfolio project by **Pratham Singh Bisht**. The came
 
 ## Train a model on the live demo
 
+**[Upload your own dataset](https://inspectra-zeta.vercel.app/app/datasets?import=1)** to train exclusively on your images. Create a dataset, select a folder or multiple files under **Normal images**, then choose **Freeze dataset → Confirm split → Train on dataset**. Use 8–128 aligned, defect-free images of the same product. The app accepts PNG, JPEG and WebP stills up to 3.75 MiB each.
+
+The default split holds out 20% of normals, rounded up. You can supply 2–32 separate validation normals instead. Add up to 32 known defects for validation if you want to measure recall and F1. Without labelled defects, Inspectra reports false alarms on the reserved normals. New models can inspect a held-out image or a fresh upload. The simulated flange line stays on the benchmark models.
+
+Each 24-hour demo supports two private datasets. Inspectra stores 128 × 128 grayscale training images. Use non-confidential files you have permission to upload. See the [dataset guide](docs/demo.md#6-train-on-your-own-images) for limits and cleanup.
+
 Open [Training](https://inspectra-zeta.vercel.app/app/training), choose **Reconstruction** and click **Start training**. Watch the 18 epochs, then check the loss and validation metrics. Select **Inspect with model** to try the new version on a scratched part. For the memory bank method choose **Patch memory** and **Start fitting**.
 
-The Vercel function fits 64 synthetic normal images plus any approved workspace references. It scores 80 validation images and leaves the test set locked. Each run saves a private candidate. The station keeps its active model until the owner approves a promotion.
+Selecting **Flange-256** uses 64 synthetic normal images plus any approved flange references. It scores 80 validation images and leaves the test set locked. Each run saves a private candidate. The station keeps its active model until the owner approves a promotion.
 
 [![Recording of the built station stepping through four recorded inference results](docs/media/live.gif)](https://inspectra-zeta.vercel.app/app/live)
 

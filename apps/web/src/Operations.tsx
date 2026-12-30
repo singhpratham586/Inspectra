@@ -139,13 +139,19 @@ function Reading({ i, go }: { i: Inspection; go: Ops['go'] }) {
 function Inspect({ state, model, go, act, busy }: Ops) {
   const params = new URLSearchParams(location.search),
     id = params.get('id')
-  const item = state.inspections.find((i) => i.id === id)
+  const item = state.inspections.find((i) => i.id === id && i.model === model.id)
+  const heldOut =
+    state.datasets.find((d) => d.id === model.dataset)?.items.filter((i) => i.split === 'validation') ?? []
   const previous = params.get('sample') || item?.sample
-  const [key, pick] = useState(
-    previous && (previous === 'upload' || state.samples.some((s) => s.id === previous))
-      ? previous
-      : 'scratch',
-  )
+  const [choice, pick] = useState(previous)
+  const key =
+    choice === 'upload'
+      ? choice
+      : model.custom
+        ? ((heldOut.find((i) => i.id === choice) ?? heldOut[0])?.id ?? 'upload')
+        : choice && state.samples.some((s) => s.id === choice)
+          ? choice
+          : 'scratch'
   const [file, upload] = useState<File>()
   const [source, set] = useState('')
   const input = useRef<HTMLInputElement>(null)
@@ -157,7 +163,7 @@ function Inspect({ state, model, go, act, busy }: Ops) {
     }
     set('')
   }, [file])
-  const samples = state.samples.filter((s) => s.split === 'demo' || s.id === key)
+  const samples = model.custom ? heldOut : state.samples.filter((s) => s.split === 'demo' || s.id === key)
   async function run() {
     const form = new FormData()
     if (file) {
@@ -188,9 +194,9 @@ function Inspect({ state, model, go, act, busy }: Ops) {
               {file?.name || 'Uploaded frame'}
             </option>
           )}
-          {samples.map((s) => (
+          {samples.map((s, index) => (
             <option key={s.id} value={s.id}>
-              Sample · {s.id}
+              {model.custom ? 'Validation ' + (index + 1) + ' · ' + s.label : 'Sample · ' + s.id}
             </option>
           ))}
         </select>
@@ -230,14 +236,28 @@ function Inspect({ state, model, go, act, busy }: Ops) {
           <>
             <section className="panel blank">
               {src && <img src={src} alt="Chosen specimen" />}
-              <p>{file?.name || key}</p>
+              <p>
+                {file?.name || (model.custom && key !== 'upload' ? 'Held-out image · ' + key.slice(-6) : key)}
+              </p>
             </section>
             <section className="panel reading stack">
-              <h3>{id && !item ? 'Result no longer available' : 'Ready to inspect'}</h3>
-              <p>
-                Use a centered, top-down steel flange with eight bolt holes on a dark background. Other parts
-                fall outside this model’s scope.
-              </p>
+              <h3>
+                {id && !state.inspections.some((i) => i.id === id)
+                  ? 'Result no longer available'
+                  : 'Ready to inspect'}
+              </h3>
+              {model.custom ? (
+                <p>
+                  <strong>{model.dataset_name}</strong> · Try a held-out image or upload a new photo of the
+                  same product. Match the training angle, lighting and framing. The model compares grayscale
+                  images.
+                </p>
+              ) : (
+                <p>
+                  Use a centered, top-down steel flange with eight bolt holes on a dark background. Other
+                  parts fall outside this model’s scope.
+                </p>
+              )}
               <p className="muted">
                 PNG, JPEG or WebP · 64–4096 px per side · up to 8 MP. Use files under 4 MB for the hosted
                 demo.

@@ -11,7 +11,7 @@ from pydantic import Field
 
 import ml
 
-from . import db, media, registry
+from . import datasets, db, media, registry
 from .auth import Body, session
 from .images import as_png
 from .telemetry import sensor_frame
@@ -100,6 +100,17 @@ def run(ws, key, model_id=None, uploaded=None, stream=None):
         if not station:
             raise HTTPException(401, "Session expired.")
         model = registry.select(conn, ws, model_id or station["active"])
+        validation_item = None
+        if model.get("custom") and uploaded is None:
+            snapshot = datasets.snapshot(conn, ws, model["dataset"])
+            validation_item = next(
+                (i for i in snapshot["items"] if i["split"] == "validation" and i["id"] == key),
+                None,
+            )
+            if not validation_item or snapshot["sha256"] != model["dataset_hash"]:
+                raise HTTPException(
+                    422, "Use an uploaded image or a validation image from this dataset."
+                )
         other = station["shadow"] if model["id"] == station["active"] else None
         shadow = registry.select(conn, ws, other) if other else None
 
@@ -112,6 +123,8 @@ def run(ws, key, model_id=None, uploaded=None, stream=None):
 
     with capacity():
         stage("acquire", key)
+        if validation_item:
+            uploaded = datasets.load(ws, validation_item)
         frame = media.synthetic_frame(key) if uploaded is None else uploaded
         shift = stream["shift"] if stream else key == "shift"
         gain = None
@@ -121,7 +134,12 @@ def run(ws, key, model_id=None, uploaded=None, stream=None):
             gain = (0.34 * variation) if shift else variation
             frame = ImageEnhance.Brightness(frame).enhance(gain)
         stage("preprocess", model["preprocess"])
-        quality = flags(frame)
+        if model.get("custom"):
+            # The flange station's aspect, lighting and sharpness cutoffs do not
+            # transfer to other products. Flag only nearly blank custom frames.
+            quality = ["low contrast"] if ml.quality(frame)["contrast"] < 2 else []
+        else:
+            quality = flags(frame)
         registry.verify(ws, model)
         stage("inference", f"Threshold {model['threshold']:.4f}")
         result, overlay = infer(frame, model, quality, ws)
@@ -193,7 +211,8 @@ class Inspect(Body):
 @router.post("/inspect")
 def inspect(value: Inspect, request: Request):
     user = session(request, "owner", "engineer", "reviewer")
-    record = run(user.ws, media.valid_id(value.sample), value.model)
+    key = value.sample if value.sample.startswith("img-") else media.valid_id(value.sample)
+    record = run(user.ws, key, value.model)
     return media.private_record(record, user)
 
 

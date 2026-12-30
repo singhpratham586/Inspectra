@@ -9,7 +9,8 @@ from pathlib import Path
 from PIL import Image
 
 import ml
-from services.api import db, objects, registry
+from ml import custom
+from services.api import datasets, db, objects, registry
 from services.worker.supervisor import failed
 
 
@@ -24,6 +25,11 @@ def run(key, model, *, root: Path | None = None, check_budget=lambda: None):
         ).fetchone()
         if not job:
             return
+        snapshot = None
+        if job["dataset_id"]:
+            snapshot = datasets.snapshot(conn, job["ws"], job["dataset_id"])
+            if snapshot["sha256"] != job["dataset_hash"] or json.loads(job["refs"]):
+                raise ValueError("Dataset lineage mismatch")
     ws = job["ws"]
     refs = json.loads(job["refs"])
     log = json.loads(job["logs"])
@@ -50,7 +56,14 @@ def run(key, model, *, root: Path | None = None, check_budget=lambda: None):
                 raise ValueError("Reference digest mismatch")
             inputs.append(rgb)
     root = root or db.HOME / ws / "models"
-    manifest = ml.fit(job["method"], root, model, progress, references=inputs)
+    if snapshot:
+        check_budget()
+        load = datasets.reader(ws, snapshot)
+        manifest = custom.fit(job["method"], root, model, progress, snapshot, load)
+        if manifest["dataset"] != job["dataset_id"] or manifest["dataset_hash"] != job["dataset_hash"]:
+            raise ValueError("Candidate used an unexpected dataset")
+    else:
+        manifest = ml.fit(job["method"], root, model, progress, references=inputs)
     verified, _ = ml.load_model(model, root=root)
     if verified != manifest or verified["references"] != [r["sha256"] for r in refs]:
         raise ValueError("Artifact lineage mismatch")
@@ -68,7 +81,11 @@ def run(key, model, *, root: Path | None = None, check_budget=lambda: None):
         conn.execute("INSERT INTO models VALUES (?,?,?)", (ws, model, json.dumps(manifest)))
         db.event(conn, ws, "registered", f"{key} · candidate {manifest['sha256'][:12]}", model)
         db.event(
-            conn, ws, "evaluated", f"{key} · validation F1 {manifest['validation']['f1']:.4f}", model
+            conn,
+            ws,
+            "evaluated",
+            f"{key} · {registry.validation_summary(manifest['validation'])}",
+            model,
         )
 
 

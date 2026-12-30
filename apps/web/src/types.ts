@@ -20,24 +20,28 @@ export interface Inspection {
 }
 export interface Metrics {
   n: number
-  auroc: number
-  ap: number
-  f1: number
-  precision: number
-  recall: number
+  auroc: number | null
+  ap: number | null
+  f1: number | null
+  precision: number | null
+  recall: number | null
   fpr: number
-  fnr: number
+  fnr: number | null
   tn: number
   fp: number
   fn: number
   tp: number
-  iou: number
+  iou: number | null
   review_rate: number
   rows: { id: string; label: string; score: number; y: number }[]
 }
 export interface Model {
   id: string
   method: string
+  custom?: boolean
+  dataset_name?: string
+  dataset_hash?: string
+  calibration?: 'normal' | 'labelled'
   train_count: number
   references: string[]
   fit_seconds: number
@@ -74,6 +78,7 @@ export interface Dataset {
 }
 export interface Job {
   id: string
+  dataset_id: string | null
   ts: string
   model: string
   method: string
@@ -105,7 +110,24 @@ export interface PublicData {
   dataset: Dataset
   samples: Sample[]
 }
+export type DatasetKind = 'normal' | 'validation' | 'defect'
+export interface DatasetItem {
+  id: string
+  sha256: string
+  kind: DatasetKind
+  label: 'normal' | 'defect'
+  split: 'train' | 'validation'
+  image: string
+}
+export interface CustomDataset {
+  id: string
+  name: string
+  frozen: boolean
+  sha256: string
+  items: DatasetItem[]
+}
 export interface State extends PublicData {
+  datasets: CustomDataset[]
   workspace: {
     id: string
     role: string

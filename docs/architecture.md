@@ -50,6 +50,8 @@ The local queue is deliberately single-host. Each fit freezes its reference list
 
 The hosted API accepts a job and awaits a FastAPI background task within that same function invocation. Training runs outside database transactions. Short transactions record progress and check cancellation. A final conditional write ensures that only the current attempt can publish a candidate. A hard interruption leaves a recoverable job for the next workspace request. There is no automatic retry.
 
+For a [private dataset](api.md#private-datasets), the browser sends bounded batches. The server stores normalized grayscale images as private objects and freezes a version digest before accepting a fit. The hosted worker fetches those objects together, verifies each frame and separates training normals from validation data. The registry binds the new checkpoint to that exact digest. The simulator keeps its independent flange policy.
+
 Temporary files are disposable. Every private model read checks the workspace and registered object. The service caches up to four verified byte arrays and materializes at most eight temporary read directories simultaneously. The checkpoint must match its registered digest and expected array shapes before inference. Reset revokes the workspace and cascades to private model objects.
 
 ### Release and rollback

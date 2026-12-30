@@ -22,23 +22,30 @@ function RegisterEntry({ item, props }: { item: Model, props: PageProps }) {
   }
   return <Card title={item.id} right={<Tag value={item.stage}/>}>
     <div className="cx-row">
-      <span>{method(item.method)}</span><code className="cx-dim">{item.dataset}</code>
+      <span>{method(item.method)}</span><code className="cx-dim">{item.dataset_name ?? item.dataset}</code>
     </div>
-    <Readings items={[
+    {item.calibration === 'normal' ? <Readings items={[
+      ['Train', item.train_count],
+      ['Validation', item.validation.n],
+      ['False alarms', item.validation.fp],
+      ['Cutoff', fixed(item.threshold, 4)],
+    ]}/> : <Readings items={[
       ['Validation F1', pct(item.validation.f1)],
       ['Validation recall', pct(item.validation.recall)],
       ['Cutoff', fixed(item.threshold, 4)],
-      ['Test AUROC', fixed(item.test?.auroc)],
-    ]}/>
-    <p>{item.eligible ?
+      item.custom ? ['Validation AUROC', fixed(item.validation.auroc)] : ['Test AUROC', fixed(item.test?.auroc)],
+    ]}/>}
+    <p>{item.custom ? <Tag value="private">Private inspection</Tag> : item.eligible ?
       <Tag value="approved">Validation policy passed</Tag> :
       <Tag value="blocked">Promotion blocked</Tag>}
     </p>
-    {!item.eligible && item.blocked.map(reason => <p key={reason} className="cx-warn">{reason}</p>)}
+    {item.custom && item.calibration === 'normal' && <p>Only normal parts were available for validation. Defect recall and F1 are unknown.</p>}
+    {!item.eligible && item.blocked.map(reason => <p key={reason} className="cx-dim">{reason}</p>)}
     <details>
       <summary>Artifact · {(item.bytes / 1024).toFixed(1)} KiB · SHA-256</summary>
       <div className="cx-stack">
         <code>{item.sha256}</code><p>Preprocessing · {item.preprocess}</p>
+        {item.custom && <><p>Frozen dataset · {item.dataset}</p><code>{item.dataset_hash}</code></>}
         <pre>{JSON.stringify(item.config, null, 2)}</pre>
       </div>
     </details>
@@ -56,14 +63,18 @@ function RegisterEntry({ item, props }: { item: Model, props: PageProps }) {
         </div>)}
       </div>}
     </details>
+    {item.custom && workspace.role !== 'viewer' && <div className="cx-actions">
+      <button className="btn primary small" onClick={() => go('/app/inspect?model=' + item.id)}>Inspect with model <ArrowRight size={14}/></button>
+      <button className="btn small" onClick={() => go('/app/evaluation?model=' + item.id)}>View validation</button>
+    </div>}
     {canTest && <div className="cx-actions">
       <button className="btn small" disabled={busy} onClick={() => run('evaluate')}>
-        <CheckCheck size={15}/> Check policy
+        <CheckCheck size={15}/> {item.custom ? 'Recheck validation' : 'Check policy'}
       </button>
-      {!active && <button className="btn small" disabled={busy} onClick={() => run('shadow')}>
+      {!item.custom && !active && <button className="btn small" disabled={busy} onClick={() => run('shadow')}>
         {shadow ? <Pause size={15}/> : <Layers size={15}/>}{shadow ? 'Stop shadow' : 'Run in shadow'}
       </button>}
-      {canPublish && !active && (previous ?
+      {canPublish && !item.custom && !active && (previous ?
         <button className="btn small" disabled={busy} onClick={() => setConfirm('rollback')}><History size={15}/> Roll back</button> :
         <button className="btn primary small" disabled={busy || !item.eligible} onClick={() => setConfirm('promote')}>
           <ShieldCheck size={15}/> Promote

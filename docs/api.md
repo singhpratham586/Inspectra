@@ -54,6 +54,12 @@ All paths below start with `/api`. Send JSON for mutations except the three mult
 | POST /inspect | Reviewer or higher | Inspect a catalog sample with an optional registered model |
 | POST /upload, /preview | Reviewer or higher | Multipart file for inference or validation-only preview |
 | POST /references | Engineer or owner | Approve one multipart file as an additional normal reference |
+| POST /datasets | Engineer or owner | Create a private dataset with a JSON name |
+| POST /datasets/{id}/images | Engineer or owner | Append a multipart batch to one draft group |
+| POST /datasets/{id}/remove | Engineer or owner | Remove a draft image by JSON id |
+| POST /datasets/{id}/freeze | Engineer or owner | Resolve the training and validation split and freeze its digest |
+| POST /datasets/{id}/delete | Engineer or owner | Remove a dataset that no experiment references |
+| GET /datasets/{id}/images/{image_id} | Signed workspace session | Read a normalized preview through the expiring link from state |
 | POST /review | Reviewer or higher | Append a label, reason and reviewer to a prior inspection |
 | POST /stream | Reviewer or higher | Play, pause, step, restart or configure a simulated batch |
 | POST /train, /jobs | Engineer or owner | Queue a fixed recipe, cancel or retry |
@@ -69,6 +75,24 @@ The state response contains the latest 500 inspections, 1,000 labels and 250 eve
 Uploads accept a single decoded JPEG, PNG or WebP image, up to 5 MiB, 64–4096 pixels per side and 8 million pixels total. Hosting limits may be smaller. The decoder checks the declared type against the file, applies EXIF orientation and discards metadata. Preview hashes identify submitted bytes. Inspection and reference hashes identify normalized RGB pixels. Uploaded images are not valid benchmarks without registered camera geometry and human ground truth.
 
 Predictions use the [documented model pipeline](model-cards.md). Regions use the oriented original image coordinates, with inclusive left/top and exclusive right/bottom bounds. A quality flag or a score within ±0.03 of threshold routes the part to review. The quality screen checks blur, dark or overexposed images, and an aspect ratio outside 0.9–1.1. Other images at or above threshold fail. Scores are bounded distances. The measured latency is the model call in milliseconds, excluding network and database work.
+
+## Private datasets
+
+Use `GET /api/state` to open a demo and retain its cookie. Send `{"name":"Relay housings"}` to `POST /api/datasets`. Post one to sixteen `files` fields and one `kind` field to `/api/datasets/{id}/images` with a total multipart size of at most 4 MiB. Each group has its own limit.
+
+| kind | Count | Use |
+| --- | ---: | --- |
+| normal | 8–128 | Fit on normal examples, reserving one in five rounded up if no separate normals are supplied |
+| validation | 0 or 2–32 | Separate normal validation images |
+| defect | 0–32 | Validation defects only |
+
+All images in a batch must decode and have distinct normalized pixel hashes within the dataset. Each accepted batch commits as a unit. The server applies EXIF orientation, converts to grayscale, resamples to 128 × 128 using bilinear interpolation and stores a metadata-free PNG. Source filenames and full-resolution training files are discarded. The two-dataset workspace limit applies to both drafts and frozen datasets.
+
+Post `{}` to `/api/datasets/{id}/freeze`. Automatic holdouts follow sorted pixel hashes. The version digest covers ordered hashes, splits and labels. Training takes `{"method":"recon","dataset_id":"ds-…","request_id":"my-run-01"}` on `POST /api/train`. A request ID binds both method and dataset. The job checks the frozen digest and verifies the normalized pixels. No benchmark samples or separate flange references enter that fit.
+
+Use `/api/inspect` with the new model ID and a validation image ID as `sample`, or submit a new multipart `file` and `model` to `/api/upload`. Private models support validation replay and direct inspection. They cannot replace or shadow the simulated flange station. Private photos use a near-blank quality screen (grayscale standard deviation below 2) and the same review margin. The fixed flange aspect and lighting rules apply to the benchmark only.
+
+For a deployment check run `python -m scripts.dataset_smoke https://inspectra-zeta.vercel.app`. The check opens isolated demo sessions, consumes one hosted start, checks private normal-only training and inspection, and resets its own training workspace.
 
 ## Model lifecycle
 

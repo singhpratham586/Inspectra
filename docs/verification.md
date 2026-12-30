@@ -4,7 +4,8 @@ The following evidence is specific to this synthetic demonstration.
 
 | Check | Observation |
 | --- | --- |
-| Local Python | 54 tests passed across ML, uploads, storage, API, real fitting, private checkpoint recovery, quotas and interruptions |
+| Local Python | 74 tests passed across ML, uploads, dataset splitting, storage, API, both private training methods, checkpoint recovery, quotas and interruptions |
+| Private dataset browser test | A local browser submitted 17 normals across two batches and two defects. The job used 13 training images and six validation images, then served a held-out image and an unseen upload with the registered reconstruction checkpoint |
 | Clean training | A second full run reproduced the bundled checkpoint SHA-256 values, frozen thresholds, predictions and aggregate results |
 | ONNX | All 80 validation decisions matched, maximum absolute score difference 0.0000122 |
 | Hosted readiness | HTTP 200 with Postgres, patch-v1 and recon-v1, request-driven stream and request-bound training |

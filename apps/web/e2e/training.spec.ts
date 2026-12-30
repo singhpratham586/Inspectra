@@ -40,7 +40,7 @@ test('train a reconstruction model, reload its artifact and serve a recorded ins
   expect(model.losses.length).toBe(model.config.epochs)
   expect(model.fit_seconds).toBeGreaterThan(0)
   expect(model.train_count).toBe(before.dataset.counts.train + before.references.length)
-  await expect(task).toContainText((model.validation.f1 * 100).toFixed(1) + '%')
+  await expect(task).toContainText((model.validation.f1! * 100).toFixed(1) + '%')
   await expect(task).toContainText(model.fit_seconds.toFixed(2) + ' s')
   await page.setViewportSize({ width: 390, height: 870 })
   await expect(task.getByRole('button', { name: 'Inspect with model' })).toBeVisible()

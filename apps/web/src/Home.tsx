@@ -461,7 +461,7 @@ const nodes = [
   [
     Cpu,
     'Training worker',
-    'Train a model on normal parts and check it against 80 validation images. Each run saves a candidate you can try before promotion.',
+    'Train on your own product images or the built-in flange dataset. Check a saved model on held-out images before inspecting new parts.',
   ],
   [
     Layers3,
@@ -534,11 +534,11 @@ function Details({ data }: { data?: PublicData }) {
                       <tr key={m.id}>
                         <td>{m.id}</td>
                         {[t.auroc, t.precision, t.recall, t.f1].map((x, i) => (
-                          <td key={i}>{x.toFixed(3)}</td>
+                          <td key={i}>{x?.toFixed(3) ?? '—'}</td>
                         ))}
                         <td>{t.fp}</td>
                         <td>{t.fn}</td>
-                        <td>{t.iou.toFixed(3)}</td>
+                        <td>{t.iou?.toFixed(3) ?? '—'}</td>
                       </tr>
                     )
                   })}

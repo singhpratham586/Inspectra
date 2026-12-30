@@ -18,7 +18,7 @@ from fastapi.responses import FileResponse, JSONResponse
 import ml
 from services.worker import hosted
 
-from . import auth, db, inference, media, registry, stream, telemetry
+from . import auth, datasets, db, inference, media, registry, stream, telemetry
 from . import jobs as job_api
 from .images import MAX_BYTES
 
@@ -76,6 +76,7 @@ app = FastAPI(
 )
 for routes in (
     auth.router,
+    datasets.router,
     registry.router,
     media.router,
     inference.router,
@@ -139,6 +140,8 @@ def check_request(request):
             if request.url.path in ("/api/upload", "/api/preview", "/api/references")
             else 8192
         )
+        if request.url.path.startswith("/api/datasets/") and request.url.path.endswith("/images"):
+            maximum = datasets.MAX_REQUEST
         if int(length) > maximum:
             return reject(413, "Request exceeds the upload budget.")
     new_demo = request.url.path == "/api/state" and auth.COOKIE not in request.cookies
@@ -248,7 +251,7 @@ def jobs(conn, ws):
     return [
         dict(row, logs=json.loads(row["logs"]))
         for row in conn.execute(
-            "SELECT id,ts,model,method,status,progress,logs,error,attempts,started "
+            "SELECT id,ts,model,method,status,progress,logs,error,attempts,started,dataset_id "
             "FROM jobs WHERE ws=? ORDER BY ts DESC",
             (ws,),
         )
@@ -280,6 +283,7 @@ def state(request: Request, response: Response):
         ]
         data = {
             "workspace": auth.workspace(station, user),
+            "datasets": datasets.list_for(conn, user),
             "reviews": reviews,
             "models": models,
             "stream": db.current_stream(conn, ws),

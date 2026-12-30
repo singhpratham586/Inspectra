@@ -30,6 +30,14 @@ A fixed multiscale filter bank encodes mean luminance, horizontal, vertical and 
 - The false alarms `test-006` and `test-078` scored 0.3066 and 0.2882. In the latter, the map exceeded threshold in a tiny region around x=82, y=147. Isolated changes and misregistration can trigger high local scores. The coarser field sacrifices boundary precision. Check fixture repeatability and evaluate independent batches before expanding the reference bank.
 - CPU fitting including data generation took 4.81 seconds here. The reference vectors are fitted from original synthetic pixels. The API reads trusted numeric NPZ arrays with digest, key, shape and finiteness checks.
 
+## Private dataset versions
+
+The same two image anomaly detectors can fit one uploaded product category at a time. The reconstruction decoder learns from training normals across 18 epochs. Patch memory selects up to 24 training views and shrinks the bank when fewer are available. Each model records the dataset digest, preprocessing, training count, validation scores, cutoff, configuration and artifact checksum. An uploaded dataset is independent of the flange benchmark.
+
+When known defects are available, the cutoff maximizes F1 on the labelled validation split. With only normal validation images, the cutoff is the empirical 95th percentile using the higher observation plus 0.03, capped just below 1. False alarms are observable. Defect recall, precision, F1, AUROC and average precision remain unknown. Mask IoU and locked test scores are unavailable for either custom mode. Validation scores help choose a cutoff and cannot estimate independent test performance.
+
+The 128 × 128 luminance input can hide colour changes and tiny defects. Variations in position, lighting, focus and background can dominate an anomaly score. Split data by acquisition session when possible. Remove near-duplicates manually. The upload guard checks for exact duplicates after normalization. Use independent examples to check a model before drawing conclusions.
+
 ## Scope and rights
 
 These checkpoints belong to the project and contain no third-party weights. No independent redistribution licence is granted. Trained workspace candidates may contain information about uploaded references. Keep them private. Human feedback does not alter either frozen evaluation. Real inspection would require an authorised dataset, traceable acquisition groups, local failure costs and a new evaluation before use.

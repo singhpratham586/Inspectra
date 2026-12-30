@@ -8,8 +8,9 @@ from fastapi import APIRouter, HTTPException, Request
 from pydantic import Field, StrictBool
 
 import ml
+from ml import custom
 
-from . import artifacts, db
+from . import artifacts, datasets, db
 from .auth import Body, session
 
 router = APIRouter(prefix="/api")
@@ -33,14 +34,33 @@ def verify(ws, model):
     """Reopen only trusted artifacts, including after registration."""
     try:
         manifest, _ = ml.load_model(model["id"], root=root_for(ws, model["id"]))
-        for key in ("id", "sha256", "config", "dataset", "threshold", "preprocess"):
-            if manifest[key] != model[key]:
+        for key in (
+            "id",
+            "sha256",
+            "config",
+            "dataset",
+            "dataset_hash",
+            "custom",
+            "threshold",
+            "preprocess",
+        ):
+            if manifest.get(key) != model.get(key):
                 raise ValueError(key)
     except (OSError, KeyError, ValueError, TypeError) as exc:
         raise HTTPException(409, "Model artifact or registered metadata failed verification.") from exc
 
 
+def validation_summary(metric):
+    if metric["f1"] is None:
+        return f"Validation n={metric['n']} · {metric['fp']} false alarms on held-out normals"
+    return f"Validation n={metric['n']} · F1 {metric['f1']:.4f}"
+
+
 def gate(model):
+    if model.get("custom"):
+        return [
+            "Use this model for private inspections. The simulated line requires flange-v1 validation."
+        ]
     blocked = []
     if model["dataset"] != ml.DATASET["id"] or model["preprocess"] != ml.PREPROCESS:
         blocked.append("Incompatible dataset or preprocessor")
@@ -49,9 +69,9 @@ def gate(model):
     observed = [row["id"] for row in metric.get("rows", [])]
     if len(observed) != len(expected) or set(observed) != expected:
         blocked.append("Incomplete validation split")
-    if metric.get("f1", 0) < 0.8:
+    if (metric.get("f1") or 0) < 0.8:
         blocked.append("Validation F1 below 0.80")
-    if metric.get("recall", 0) < 0.8:
+    if (metric.get("recall") or 0) < 0.8:
         blocked.append("Validation recall below 0.80")
     return blocked
 
@@ -95,9 +115,16 @@ def transition(change: Change, request: Request):
         user.require("owner")
     with db.transaction() as conn:
         model = select(conn, ws, key)
+        if model.get("custom"):
+            if action != "evaluate":
+                raise HTTPException(409, gate(model)[0])
+            snapshot = datasets.snapshot(conn, ws, model["dataset"])
     verify(ws, model)
     if action == "evaluate":
-        validation = ml.validate(key, root=root_for(ws, key))
+        if model.get("custom"):
+            validation = custom.validate(key, root_for(ws, key), snapshot, datasets.reader(ws, snapshot))
+        else:
+            validation = ml.validate(key, root=root_for(ws, key))
         blocked = gate(dict(model, validation=validation))
         # Evaluation cannot overwrite the registered decision threshold or results.
         if any(validation[k] != model["validation"][k] for k in ("tn", "tp", "fn", "fp")):
@@ -107,7 +134,8 @@ def transition(change: Change, request: Request):
                 conn,
                 ws,
                 "evaluated",
-                f"Validation n={validation['n']} · F1 {validation['f1']:.3f} · "
+                validation_summary(validation)
+                + " · "
                 + (", ".join(blocked) if blocked else "gate passed"),
                 key,
             )
