@@ -2,6 +2,7 @@
 import os
 import re
 from contextlib import contextmanager
+from contextvars import ContextVar
 from functools import lru_cache
 from pathlib import Path
 
@@ -42,13 +43,24 @@ class Queries:
         return self.conn.execute(sql, params)
 
 
+_active = ContextVar('active_transaction', default=None)
+
+
 @contextmanager
 def transaction(write=False):
+    if (active := _active.get()) is not None:
+        yield active
+        return
     with pool().connection() as conn:
         if write:
             # Match SQLite's single-writer behaviour for lifecycle transitions.
             conn.execute("SELECT pg_advisory_xact_lock(720531)")
-        yield Queries(conn)
+        current = Queries(conn)
+        token = _active.set(current)
+        try:
+            yield current
+        finally:
+            _active.reset(token)
 
 
 def initialize():
@@ -73,4 +85,5 @@ def initialize():
             AS $$ BEGIN PERFORM lo_unlink(OLD.object_id); RETURN OLD; END; $$""")
         c.execute("""CREATE OR REPLACE TRIGGER release_media AFTER DELETE ON media
             FOR EACH ROW EXECUTE FUNCTION release_object()""")
+
 
