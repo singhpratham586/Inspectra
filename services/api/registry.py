@@ -9,10 +9,11 @@ from pydantic import Field, StrictBool
 
 import ml
 
-from . import db
+from . import artifacts, db
 from .auth import Body, session
 
 router = APIRouter(prefix="/api")
+persist_candidate = artifacts.persist_candidate
 
 
 @lru_cache(maxsize=1)
@@ -23,6 +24,8 @@ def bundled():
 def root_for(ws, model):
     if any(m["id"] == model for m in bundled()):
         return None
+    if db.hosted():
+        return artifacts.restore(ws, model)
     return db.HOME / ws / "models"
 
 
