@@ -1,0 +1,21 @@
+.cx-hist {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  background: repeating-linear-gradient(to bottom, var(--cx-line) 0 1px, transparent 1px 40px);
+  background-size: 100% 161px;
+  background-repeat: no-repeat;
+}
+.cx-hist button span { display: flex; align-items: flex-end; justify-content: center; gap: 2px; height: 161px; }
+.cx-hist button i { width: 36%; max-width: 24px; background: var(--cx-dim); transition: height var(--ease); }
+.cx-hist button i:first-child { background: var(--cx-brand); }
+.cx-hist code { color: var(--cx-dim); }
+.cx-hist button:hover, .cx-hist button[aria-pressed=true] {
+  background: color-mix(in srgb, var(--cx-brand) 10%, transparent);
+}
+.cx-hist button[aria-pressed=true] code { color: var(--cx-brand); }
+.cx-signal { width: 46px; height: 46px; object-fit: contain; background: var(--cx-bg); border-radius: 5px; margin-right: 8px; }
+.cx-evidence { max-height: 500px; overflow: auto; }
+.cx-evidence thead { position: sticky; top: 0; background: var(--cx-surface); }
+@container console (max-width: 420px) {
+  .cx-hist code { font-size: 10px; }
+}
