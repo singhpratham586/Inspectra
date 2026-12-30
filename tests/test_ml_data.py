@@ -14,3 +14,15 @@ class SplitTests(unittest.TestCase):
         rows[-1]["texture_hash"] = rows[0]["texture_hash"]
         with self.assertRaises(ValueError):
             verify(rows)
+
+    def test_stream_is_replayable_and_outside_splits(self):
+        from ml import CATALOG, sample, stream_sample
+        from ml.catalog import digest
+
+        known = {r["sha256"] for r in CATALOG}
+        hashes = {digest(stream_sample(i).tobytes()) for i in range(8)}
+        self.assertEqual(len(hashes), 8)
+        self.assertFalse(known & hashes)
+        self.assertEqual(sample("stream-000005").tobytes(), stream_sample(5).tobytes())
+        with self.assertRaises(KeyError):
+            stream_sample(10000)

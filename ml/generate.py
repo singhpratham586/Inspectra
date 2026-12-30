@@ -12,7 +12,7 @@ from PIL import Image, ImageFilter
 from .catalog import CATALOG, MANIFEST, SAMPLES, digest, inventory, verify
 
 Y, X = np.mgrid[-127.5:128.5, -127.5:128.5]
-OFFSET = {"train": 0.0, "validation": 0.055, "test": -0.07, "demo": 0.03}
+OFFSET = {"train": 0.0, "validation": 0.055, "test": -0.07, "demo": 0.03, "stream": 0.015}
 
 
 def _paint(a, dist, width, colour):
@@ -111,7 +111,14 @@ def _defect(row, rng, frame, x, y, face):
 
 @lru_cache(maxsize=96)
 def _render(sample_id):
-    row = SAMPLES[sample_id]
+    if sample_id.startswith("stream-"):
+        index = int(sample_id.removeprefix("stream-"))
+        if not 0 <= index < 10_000 or sample_id != f"stream-{index:06}":
+            raise KeyError(sample_id)
+        label = "normal" if index % 2 == 0 else ("scratch", "dent", "stain")[(index // 2) % 3]
+        row = {"seed": 70_000 + index, "split": "stream", "label": label}
+    else:
+        row = SAMPLES[sample_id]
     rng = np.random.default_rng(row["seed"])
     frame, x, y, face = _surface(row, rng)
     mask = _defect(row, rng, frame, x, y, face)
@@ -127,6 +134,11 @@ def _render(sample_id):
 
 def sample(sample_id: str) -> Image.Image:
     return _render(sample_id)[0].copy()
+
+
+def stream_sample(index: int) -> Image.Image:
+    """A deterministic, separate acquisition sequence outside all frozen splits."""
+    return sample(f"stream-{index:06}")
 
 
 def truth(sample_id: str) -> Image.Image:
