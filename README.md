@@ -1,7 +1,7 @@
 [![Inspectra • Industrial visual inspection. A scan line crosses a steel flange.](docs/media/hero.gif)](https://inspectra-zeta.vercel.app)
 
 [![Verify Inspectra](https://github.com/singhpratham586/Inspectra/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/singhpratham586/Inspectra/actions/workflows/verify.yml)
-**[Launch demo ↗](https://inspectra-zeta.vercel.app/app/live?demo=1)**  ·  [Overview](https://inspectra-zeta.vercel.app)  ·  [API](https://inspectra-zeta.vercel.app/docs)  ·  [Five-minute tour](docs/demo.md)  ·  [Static banner](docs/media/hero.png)
+**[Launch demo ↗](https://inspectra-zeta.vercel.app/app/live?demo=1)**  ·  **[Train a model](https://inspectra-zeta.vercel.app/app/training)**  ·  [Overview](https://inspectra-zeta.vercel.app)  ·  [API](https://inspectra-zeta.vercel.app/docs)  ·  [Five-minute tour](docs/demo.md)  ·  [Static banner](docs/media/hero.png)
 
 # Inspectra
 
@@ -19,6 +19,12 @@ This is a computer vision portfolio project by **Pratham Singh Bisht**. The came
 2. Pause on a frame. Choose **Review this result**. Drag the split divider, zoom and change overlay opacity. Add a reason and check the saved judgement in **Activity**.
 3. [Compare versions](https://inspectra-zeta.vercel.app/app/evaluation). Change a validation threshold, then switch to the locked test report. Try **Run in shadow** in the registry and inspect a part with both versions.
 4. Enable **Simulate lighting shift**. Check the drift window and inspect the matched sensor observations under **Investigate**. Synthetic correlation cannot establish a machine fault.
+
+## Train a model on the live demo
+
+Open [Training](https://inspectra-zeta.vercel.app/app/training), choose **Reconstruction** and click **Start training**. Watch the 18 epochs, then check the loss and validation metrics. Select **Inspect with model** to try the new version on a scratched part. For the memory bank method choose **Patch memory** and **Start fitting**.
+
+The Vercel function fits 64 synthetic normal images plus any approved workspace references. It scores 80 validation images and leaves the test set locked. Each run saves a private candidate. The station keeps its active model until the owner approves a promotion.
 
 [![Recording of the built station stepping through four recorded inference results](docs/media/live.gif)](https://inspectra-zeta.vercel.app/app/live)
 
@@ -70,7 +76,7 @@ flowchart LR
 
 The service snapshots the exact model, threshold and preprocessor per result. A candidate must pass the complete validation policy before an owner can promote it. Shadow predictions are advisory. Rollback changes a pointer and preserves prior decisions. Reviewed labels never mutate the frozen test set.
 
-Vercel hosts the static React client and Python API on one origin. Neon Postgres persists session data, reviews and private image objects. Local installations default to SQLite WAL, a private file store and a supervised fitting subprocess. **Hosted training is disabled.** The hosted line advances on connected requests and may pause when the browser is inactive. Each anonymous session lasts 24 hours. To start over, use **Settings → Reset demo → Delete my demo**.
+Vercel Hobby hosts the static React client and Python API on one origin. Neon Free stores sessions, reviews, private images and trained checkpoints. Each 24-hour demo has four experiment slots and can run one fit at a time. Shared [training limits](docs/api.md#model-lifecycle) protect the free allowance. The inspection line advances on connected requests and may pause when the browser is inactive. Use **Settings → Reset demo → Delete my demo** to clear a workspace. Local installations default to SQLite WAL, a private file store and a supervised fitting subprocess.
 
 [Architecture and rollback](docs/architecture.md) · [API and access control](docs/api.md) · [Verification record](docs/verification.md) · [Theme tokens](apps/web/src/theme.css)
 

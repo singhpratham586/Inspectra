@@ -28,8 +28,10 @@ In **Model registry**, turn on **Run in shadow** for recon-v1. Inspect a new par
 
 With patch-v1 active, restart the stream with shift off. Run 20 frames at 4× and pause. Compare **Monitoring** with a second batch under **Simulate lighting shift**. The most recent 20 frames enter the score comparison. **Investigate** links the synthetic sensor readings and procedures to individual frames. The correlation cannot establish a physical fault. The [API guide](api.md#recorded-shift-study) gives the exact controlled experiment.
 
-## 5. Run an experiment locally
+## 5. Train a candidate on the live demo
 
-Follow [local setup](../README.md#local-setup). Under **Datasets**, preview and approve a rights-cleared aligned normal image, or use the existing 64 normals. In **Training**, select a recipe, submit and inspect the worker logs. The completed version appears as a candidate with validation evidence. It never inherits a locked test result.
+Open [Training](https://inspectra-zeta.vercel.app/app/training). Use the existing 64 normal parts, or first approve a rights-cleared, aligned normal image under **Datasets**. Choose **Reconstruction → Start training** to watch 18 optimization epochs. **Patch memory → Start fitting** builds a bank of normal features. Open **Run log** to follow progress. A refresh resumes the view.
+
+Compare validation F1, recall and cutoff on the 80 validation images. Choose **Inspect with model**, select **Scratch** and run an inspection. Check the recorded model ID against **View registry**. The station assignment changes only after owner approval. New versions have no locked test results. If shared capacity is full, try again later or use [local setup](../README.md#local-setup).
 
 To reset your anonymous session, choose **Settings → Reset demo → Delete my demo**. This removes only that workspace and its associated evidence. Avoid uploading any confidential factory material to a public portfolio demo.
