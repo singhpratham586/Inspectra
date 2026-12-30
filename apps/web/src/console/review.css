@@ -1,0 +1,19 @@
+.cx-queue { display: grid; max-height: 630px; overflow-y: auto; gap: 6px; padding: 4px; }
+.cx-queue button {
+  display: grid;
+  grid-template-columns: 42px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  text-align: left;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: var(--cx-bg);
+}
+.cx-queue img { width: 42px; height: 42px; object-fit: contain; border-radius: 4px; }
+.cx-queue p { font-size: 12px; }
+.cx-queue button:hover { border-color: var(--cx-dim); }
+.cx-queue button[aria-pressed=true] { border-color: var(--cx-brand); }
+@container console (max-width: 780px) {
+  .cx-queue { max-height: 230px; }
+}
