@@ -19,3 +19,6 @@ test-results/
 *.key
 data/
 runs/
+.vercel/
+.neon/
+
