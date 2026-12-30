@@ -53,6 +53,46 @@ def _decode(blob, method, n):
     return state
 
 
+def _matches_lineage(meta, root):
+    config = meta["config"]
+    if meta.get("custom", False) is False:
+        return meta.get("dataset") == DATASET["id"] and config.get("dataset") == DATASET["id"]
+    # Private candidates are loaded only by explicit workspace-scoped paths.
+    if root is None or Path(root).resolve() == ROOT.resolve():
+        return False
+    val = meta.get("validation")
+    count = meta.get("train_count")
+    return (
+        meta["custom"] is True
+        and meta.get("profile") == "custom"
+        and isinstance(meta.get("dataset_name"), str)
+        and bool(meta["dataset_name"].strip())
+        and meta.get("references") == []
+        and bool(re.fullmatch(r"ds-[0-9a-f]{20}", meta.get("dataset", "")))
+        and config.get("dataset") == meta["dataset"]
+        and bool(re.fullmatch(r"[0-9a-f]{64}", meta.get("dataset_hash", "")))
+        and config.get("dataset_hash") == meta["dataset_hash"]
+        and bool(re.fullmatch(r"[0-9a-f]{64}", meta.get("train_split_hash", "")))
+        and meta.get("calibration") in ("normal", "labelled")
+        and isinstance(count, int)
+        and 6 <= count <= 128
+        and count == config.get("train_count")
+        and config.get("bank_size") == min(24, count)
+        and config.get("test_count") == 0
+        and meta.get("test") is None
+        and isinstance(val, dict)
+        and val.get("split") == "validation"
+        and val.get("n") == config.get("validation_count") == len(val.get("rows", []))
+        and 2 <= len(val["rows"]) <= 64
+        and val.get("threshold") == meta.get("threshold")
+        and all(
+            r.get("split") == "validation" and r.get("label") in ("normal", "defect")
+            for r in val["rows"]
+        )
+        and (meta["calibration"] == "labelled") == any(r["label"] == "defect" for r in val["rows"])
+    )
+
+
 def load_model(model_id, root=None):
     path = model_path(model_id, root)
     meta = json.loads((path / "manifest.json").read_text(encoding="utf8"))
@@ -60,8 +100,7 @@ def load_model(model_id, root=None):
     if (
         meta.get("id") != model_id
         or meta.get("method") not in METHODS
-        or meta.get("dataset") != DATASET["id"]
-        or config.get("dataset") != DATASET["id"]
+        or not _matches_lineage(meta, root)
         or meta.get("preprocess") != PREPROCESS
         or config.get("preprocess") != PREPROCESS
         or not 0 < meta["threshold"] < 1
