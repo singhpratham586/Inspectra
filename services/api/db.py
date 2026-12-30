@@ -12,6 +12,10 @@ from pathlib import Path
 HOME = Path(os.environ.get("INSPECTRA_HOME", ".inspectra")).resolve()
 
 
+def hosted():
+    return bool(os.environ.get('DATABASE_URL'))
+
+
 def utc(stamp: float | None = None) -> str:
     return datetime.fromtimestamp(time.time() if stamp is None else stamp, UTC).isoformat()
 
@@ -22,6 +26,11 @@ def uid(prefix: str) -> str:
 
 @contextmanager
 def transaction(write: bool = False):
+    if hosted():
+        from . import postgres
+        with postgres.transaction(write) as connection:
+            yield connection
+        return
     db = sqlite3.connect(HOME / "inspectra.sqlite", timeout=8, isolation_level=None)
     db.row_factory = sqlite3.Row
     db.execute("PRAGMA foreign_keys=ON")
@@ -37,6 +46,11 @@ def transaction(write: bool = False):
 
 
 def initialize():
+    if hosted():
+        from . import postgres
+        return postgres.initialize()
+    if os.environ.get('VERCEL') == '1':
+        raise RuntimeError('Vercel requires persistent DATABASE_URL')
     HOME.mkdir(parents=True, exist_ok=True)
     db = sqlite3.connect(HOME / "inspectra.sqlite", timeout=8)
     try:
@@ -84,3 +98,4 @@ def current_stream(db, ws: str):
         "index": row["cursor"],
         "shift": bool(row["shift"]),
     }
+
