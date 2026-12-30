@@ -1,4 +1,5 @@
 """Linear autoencoder with a fixed pooling encoder and a learned decoder."""
+
 import numpy as np
 
 
@@ -21,14 +22,14 @@ def fit(train, config, progress):
     for epoch in range(config["epochs"]):
         order = rng.permutation(len(x))
         for start in range(0, len(order), batch):
-            idx = order[start:start + batch]
+            idx = order[start : start + batch]
             residual = np.einsum("bi,ip->bp", x[idx], weights) - y[idx]
             grad = np.einsum("bi,bp->ip", x[idx], residual) / len(idx)
             weights -= config["learning_rate"] * grad
         residual = np.einsum("bi,ip->bp", x, weights) - y
-        losses.append(float(np.mean(residual ** 2)))
-        progress(f"Epoch {epoch+1} · MSE {losses[-1]:.7f}", (epoch + 1) / config["epochs"])
-    return dict(center=center, scale=scale, bias=bias, weights=weights), losses
+        losses.append(float(np.mean(residual**2)))
+        progress(f"Epoch {epoch + 1} · MSE {losses[-1]:.7f}", (epoch + 1) / config["epochs"])
+    return {"center": center, "scale": scale, "bias": bias, "weights": weights}, losses
 
 
 def reconstruct(image, state):
@@ -41,7 +42,7 @@ def residual_map(image, reconstruction):
     """Average over a 3 × 3 support to suppress isolated sensor noise."""
     error = np.abs(image - reconstruction)
     pad = np.pad(error, 1, mode="edge")
-    return sum(pad[i:i+128, j:j+128] for i in range(3) for j in range(3)) / 9
+    return sum(pad[i : i + 128, j : j + 128] for i in range(3) for j in range(3)) / 9
 
 
 def distance(image, state):

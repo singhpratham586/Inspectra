@@ -3,6 +3,7 @@
 A fixed Haar and centre-surround filter bank replaces a large pretrained
 backbone. Retrieval stays at the same mechanical location across parts.
 """
+
 import numpy as np
 
 
@@ -16,7 +17,7 @@ def embed(image):
     vertical = (a + b - c - d) / 4
     diagonal = (a - b - c + d) / 4
     pad = np.pad(mean, 1, mode="edge")
-    smooth = sum(pad[i:i+64, j:j+64] for i in range(3) for j in range(3)) / 9
+    smooth = sum(pad[i : i + 64, j : j + 64] for i in range(3) for j in range(3)) / 9
     return np.stack([0.35 * mean, horizontal, vertical, diagonal, mean - smooth], axis=0)
 
 
@@ -33,10 +34,13 @@ def fit(train, config, progress):
         residual = np.minimum(residual, d2)
         residual[selected] = -1
         selected.append(int(np.argmax(residual)))
-        progress(f"Reference {len(selected)} of {config['bank_size']}",
-                 len(selected) / config["bank_size"])
-    return dict(bank=features[selected].astype("float16"),
-                indices=np.array(selected, dtype="int32")), []
+        progress(
+            f"Reference {len(selected)} of {config['bank_size']}", len(selected) / config["bank_size"]
+        )
+    return {
+        "bank": features[selected].astype("float16"),
+        "indices": np.array(selected, dtype="int32"),
+    }, []
 
 
 def distance(image, state):

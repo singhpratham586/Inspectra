@@ -1,8 +1,10 @@
 import unittest
+
 import numpy as np
-from ml.catalog import CATALOG, digest, DEMO
+
+from ml.catalog import CATALOG, DEMO, digest
 from ml.generate import sample, truth
-from ml.imaging import overlay, quality, preprocess
+from ml.imaging import overlay, preprocess, quality
 
 
 class ImagingTests(unittest.TestCase):

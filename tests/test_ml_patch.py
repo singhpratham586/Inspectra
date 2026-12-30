@@ -1,6 +1,8 @@
-import unittest
 import json
+import unittest
+
 import numpy as np
+
 from ml import patch
 from ml.catalog import HERE
 

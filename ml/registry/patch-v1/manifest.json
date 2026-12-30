@@ -1,0 +1,647 @@
+{
+  "id": "patch-v1",
+  "method": "patch",
+  "profile": "benchmark",
+  "dataset": "flange-v1",
+  "preprocess": "luma-bilinear-128-v1",
+  "created_at": "2026-12-30T05:32:14.971140+00:00",
+  "config": {
+    "dataset": "flange-v1",
+    "preprocess": "luma-bilinear-128-v1",
+    "seed": 1013,
+    "train_count": 64,
+    "validation_count": 80,
+    "test_count": 120,
+    "batch_size": 8,
+    "epochs": 18,
+    "learning_rate": 0.035,
+    "bank_size": 24,
+    "review_margin": 0.03,
+    "checkpoint": "final",
+    "device": "cpu"
+  },
+  "references": [],
+  "train_count": 64,
+  "train_split_hash": "7d75a0d99c212f71a19c328b49bde9e88b09aab91a6eed5122f26e95600e79b3",
+  "threshold": 0.2820331938211293,
+  "sha256": "8f206a71bbcb5a427dd318fa708c195ecb04a08449272721dad4834e69398708",
+  "bytes": 568966,
+  "validation": {
+    "n": 80,
+    "tn": 40,
+    "fp": 0,
+    "fn": 1,
+    "tp": 39,
+    "precision": 1.0,
+    "recall": 0.975,
+    "f1": 0.9873417721518988,
+    "fpr": 0.0,
+    "fnr": 0.025,
+    "review_rate": 0.0,
+    "review_count": 0,
+    "misses_outside_review": 1,
+    "auroc": 0.995625,
+    "ap": 0.9962765957446809,
+    "by_type": {
+      "dent": {
+        "n": 13,
+        "flagged": 13,
+        "flag_rate": 1.0
+      },
+      "normal": {
+        "n": 40,
+        "flagged": 0,
+        "flag_rate": 0.0
+      },
+      "scratch": {
+        "n": 14,
+        "flagged": 14,
+        "flag_rate": 1.0
+      },
+      "stain": {
+        "n": 13,
+        "flagged": 12,
+        "flag_rate": 0.9230769230769231
+      }
+    },
+    "rows": [
+      {
+        "id": "validation-000",
+        "split": "validation",
+        "label": "normal",
+        "y": 0,
+        "score": 0.1648132153751106
+      },
+      {
+        "id": "validation-001",
+        "split": "validation",
+        "label": "scratch",
+        "y": 1,
+        "score": 0.6509540667124566
+      },
+      {
+        "id": "validation-002",
+        "split": "validation",
+        "label": "normal",
+        "y": 0,
+        "score": 0.21429369491686714
+      },
+      {
+        "id": "validation-003",
+        "split": "validation",
+        "label": "dent",
+        "y": 1,
+        "score": 0.6420710428310555
+      },
+      {
+        "id": "validation-004",
+        "split": "validation",
+        "label": "normal",
+        "y": 0,
+        "score": 0.14961983333508413
+      },
+      {
+        "id": "validation-005",
+        "split": "validation",
+        "label": "stain",
+        "y": 1,
+        "score": 0.5155016153143471
+      },
+      {
+        "id": "validation-006",
+        "split": "validation",
+        "label": "normal",
+        "y": 0,
+        "score": 0.13689978846902584
+      },
+      {
+        "id": "validation-007",
+        "split": "validation",
+        "label": "scratch",
+        "y": 1,
+        "score": 0.618439186421022
+      },
+      {
+        "id": "validation-008",
+        "split": "validation",
+        "label": "normal",
+        "y": 0,
+        "score": 0.1331107428419991
+      },
+      {
+        "id": "validation-009",
+        "split": "validation",
+        "label": "dent",
+        "y": 1,
+        "score": 0.3243042739666225
+      },
+      {
+        "id": "validation-010",
+        "split": "validation",
+        "label": "normal",
+        "y": 0,
+        "score": 0.169683034433395
+      },
+      {
+        "id": "validation-011",
+        "split": "validation",
+        "label": "stain",
+        "y": 1,
+        "score": 0.37512834539597667
+      },
+      {
+        "id": "validation-012",
+        "split": "validation",
+        "label": "normal",
+        "y": 0,
+        "score": 0.1521334690599725
+      },
+      {
+        "id": "validation-013",
+        "split": "validation",
+        "label": "scratch",
+        "y": 1,
+        "score": 0.604665611489089
+      },
+      {
+        "id": "validation-014",
+        "split": "validation",
+        "label": "normal",
+        "y": 0,
+        "score": 0.23976211367563607
+      },
+      {
+        "id": "validation-015",
+        "split": "validation",
+        "label": "dent",
+        "y": 1,
+        "score": 0.5683856779981483
+      },
+      {
+        "id": "validation-016",
+        "split": "validation",
+        "label": "normal",
+        "y": 0,
+        "score": 0.18423493901461868
+      },
+      {
+        "id": "validation-017",
+        "split": "validation",
+        "label": "stain",
+        "y": 1,
+        "score": 0.529468278795977
+      },
+      {
+        "id": "validation-018",
+        "split": "validation",
+        "label": "normal",
+        "y": 0,
+        "score": 0.15652855046635217
+      },
+      {
+        "id": "validation-019",
+        "split": "validation",
+        "label": "scratch",
+        "y": 1,
+        "score": 0.597901608842609
+      },
+      {
+        "id": "validation-020",
+        "split": "validation",
+        "label": "normal",
+        "y": 0,
+        "score": 0.16630653888894104
+      },
+      {
+        "id": "validation-021",
+        "split": "validation",
+        "label": "dent",
+        "y": 1,
+        "score": 0.4775587034545367
+      },
+      {
+        "id": "validation-022",
+        "split": "validation",
+        "label": "normal",
+        "y": 0,
+        "score": 0.14432445626332027
+      },
+      {
+        "id": "validation-023",
+        "split": "validation",
+        "label": "stain",
+        "y": 1,
+        "score": 0.40584695449222363
+      },
+      {
+        "id": "validation-024",
+        "split": "validation",
+        "label": "normal",
+        "y": 0,
+        "score": 0.22547486639987108
+      },
+      {
+        "id": "validation-025",
+        "split": "validation",
+        "label": "scratch",
+        "y": 1,
+        "score": 0.47075850218067194
+      },
+      {
+        "id": "validation-026",
+        "split": "validation",
+        "label": "normal",
+        "y": 0,
+        "score": 0.13132450893730244
+      },
+      {
+        "id": "validation-027",
+        "split": "validation",
+        "label": "dent",
+        "y": 1,
+        "score": 0.6128450037185624
+      },
+      {
+        "id": "validation-028",
+        "split": "validation",
+        "label": "normal",
+        "y": 0,
+        "score": 0.13342873838383953
+      },
+      {
+        "id": "validation-029",
+        "split": "validation",
+        "label": "stain",
+        "y": 1,
+        "score": 0.6147692628588678
+      },
+      {
+        "id": "validation-030",
+        "split": "validation",
+        "label": "normal",
+        "y": 0,
+        "score": 0.23813197765378627
+      },
+      {
+        "id": "validation-031",
+        "split": "validation",
+        "label": "scratch",
+        "y": 1,
+        "score": 0.5322648975019337
+      },
+      {
+        "id": "validation-032",
+        "split": "validation",
+        "label": "normal",
+        "y": 0,
+        "score": 0.12092824226569339
+      },
+      {
+        "id": "validation-033",
+        "split": "validation",
+        "label": "dent",
+        "y": 1,
+        "score": 0.6127623458341335
+      },
+      {
+        "id": "validation-034",
+        "split": "validation",
+        "label": "normal",
+        "y": 0,
+        "score": 0.13283242079042845
+      },
+      {
+        "id": "validation-035",
+        "split": "validation",
+        "label": "stain",
+        "y": 1,
+        "score": 0.18755621832203662
+      },
+      {
+        "id": "validation-036",
+        "split": "validation",
+        "label": "normal",
+        "y": 0,
+        "score": 0.14126379343588386
+      },
+      {
+        "id": "validation-037",
+        "split": "validation",
+        "label": "scratch",
+        "y": 1,
+        "score": 0.598471002432346
+      },
+      {
+        "id": "validation-038",
+        "split": "validation",
+        "label": "normal",
+        "y": 0,
+        "score": 0.15612477739443462
+      },
+      {
+        "id": "validation-039",
+        "split": "validation",
+        "label": "dent",
+        "y": 1,
+        "score": 0.7265717930647264
+      },
+      {
+        "id": "validation-040",
+        "split": "validation",
+        "label": "normal",
+        "y": 0,
+        "score": 0.1669806208402652
+      },
+      {
+        "id": "validation-041",
+        "split": "validation",
+        "label": "stain",
+        "y": 1,
+        "score": 0.581582233756973
+      },
+      {
+        "id": "validation-042",
+        "split": "validation",
+        "label": "normal",
+        "y": 0,
+        "score": 0.16611983851664036
+      },
+      {
+        "id": "validation-043",
+        "split": "validation",
+        "label": "scratch",
+        "y": 1,
+        "score": 0.6951601191423998
+      },
+      {
+        "id": "validation-044",
+        "split": "validation",
+        "label": "normal",
+        "y": 0,
+        "score": 0.12797003040455227
+      },
+      {
+        "id": "validation-045",
+        "split": "validation",
+        "label": "dent",
+        "y": 1,
+        "score": 0.5960465317970153
+      },
+      {
+        "id": "validation-046",
+        "split": "validation",
+        "label": "normal",
+        "y": 0,
+        "score": 0.17238547532147458
+      },
+      {
+        "id": "validation-047",
+        "split": "validation",
+        "label": "stain",
+        "y": 1,
+        "score": 0.4455863947985391
+      },
+      {
+        "id": "validation-048",
+        "split": "validation",
+        "label": "normal",
+        "y": 0,
+        "score": 0.13515691096312554
+      },
+      {
+        "id": "validation-049",
+        "split": "validation",
+        "label": "scratch",
+        "y": 1,
+        "score": 0.403834140705644
+      },
+      {
+        "id": "validation-050",
+        "split": "validation",
+        "label": "normal",
+        "y": 0,
+        "score": 0.13663221123114294
+      },
+      {
+        "id": "validation-051",
+        "split": "validation",
+        "label": "dent",
+        "y": 1,
+        "score": 0.6670291187096464
+      },
+      {
+        "id": "validation-052",
+        "split": "validation",
+        "label": "normal",
+        "y": 0,
+        "score": 0.20842785827195803
+      },
+      {
+        "id": "validation-053",
+        "split": "validation",
+        "label": "stain",
+        "y": 1,
+        "score": 0.4530391658460757
+      },
+      {
+        "id": "validation-054",
+        "split": "validation",
+        "label": "normal",
+        "y": 0,
+        "score": 0.17042351155986535
+      },
+      {
+        "id": "validation-055",
+        "split": "validation",
+        "label": "scratch",
+        "y": 1,
+        "score": 0.45232313426567666
+      },
+      {
+        "id": "validation-056",
+        "split": "validation",
+        "label": "normal",
+        "y": 0,
+        "score": 0.15514548791096872
+      },
+      {
+        "id": "validation-057",
+        "split": "validation",
+        "label": "dent",
+        "y": 1,
+        "score": 0.6305769525637694
+      },
+      {
+        "id": "validation-058",
+        "split": "validation",
+        "label": "normal",
+        "y": 0,
+        "score": 0.14395045000302337
+      },
+      {
+        "id": "validation-059",
+        "split": "validation",
+        "label": "stain",
+        "y": 1,
+        "score": 0.5877575470118231
+      },
+      {
+        "id": "validation-060",
+        "split": "validation",
+        "label": "normal",
+        "y": 0,
+        "score": 0.1491390722699983
+      },
+      {
+        "id": "validation-061",
+        "split": "validation",
+        "label": "scratch",
+        "y": 1,
+        "score": 0.5052673260751703
+      },
+      {
+        "id": "validation-062",
+        "split": "validation",
+        "label": "normal",
+        "y": 0,
+        "score": 0.13521957130332782
+      },
+      {
+        "id": "validation-063",
+        "split": "validation",
+        "label": "dent",
+        "y": 1,
+        "score": 0.6711768643514331
+      },
+      {
+        "id": "validation-064",
+        "split": "validation",
+        "label": "normal",
+        "y": 0,
+        "score": 0.17431781276051286
+      },
+      {
+        "id": "validation-065",
+        "split": "validation",
+        "label": "stain",
+        "y": 1,
+        "score": 0.3323864321575371
+      },
+      {
+        "id": "validation-066",
+        "split": "validation",
+        "label": "normal",
+        "y": 0,
+        "score": 0.19776628580013234
+      },
+      {
+        "id": "validation-067",
+        "split": "validation",
+        "label": "scratch",
+        "y": 1,
+        "score": 0.6554088069387536
+      },
+      {
+        "id": "validation-068",
+        "split": "validation",
+        "label": "normal",
+        "y": 0,
+        "score": 0.16066411228122932
+      },
+      {
+        "id": "validation-069",
+        "split": "validation",
+        "label": "dent",
+        "y": 1,
+        "score": 0.6469677583783924
+      },
+      {
+        "id": "validation-070",
+        "split": "validation",
+        "label": "normal",
+        "y": 0,
+        "score": 0.140512620218846
+      },
+      {
+        "id": "validation-071",
+        "split": "validation",
+        "label": "stain",
+        "y": 1,
+        "score": 0.5330032489773495
+      },
+      {
+        "id": "validation-072",
+        "split": "validation",
+        "label": "normal",
+        "y": 0,
+        "score": 0.14837302150694962
+      },
+      {
+        "id": "validation-073",
+        "split": "validation",
+        "label": "scratch",
+        "y": 1,
+        "score": 0.7355922190757869
+      },
+      {
+        "id": "validation-074",
+        "split": "validation",
+        "label": "normal",
+        "y": 0,
+        "score": 0.13602637843275486
+      },
+      {
+        "id": "validation-075",
+        "split": "validation",
+        "label": "dent",
+        "y": 1,
+        "score": 0.657138298129749
+      },
+      {
+        "id": "validation-076",
+        "split": "validation",
+        "label": "normal",
+        "y": 0,
+        "score": 0.1386077936693667
+      },
+      {
+        "id": "validation-077",
+        "split": "validation",
+        "label": "stain",
+        "y": 1,
+        "score": 0.5931891620460534
+      },
+      {
+        "id": "validation-078",
+        "split": "validation",
+        "label": "normal",
+        "y": 0,
+        "score": 0.19318007655096592
+      },
+      {
+        "id": "validation-079",
+        "split": "validation",
+        "label": "scratch",
+        "y": 1,
+        "score": 0.7296476419662352
+      }
+    ],
+    "iou": 0.5484512174921319,
+    "threshold": 0.2820331938211293,
+    "split": "validation",
+    "split_hash": "b15ef431eee95789c61dcc090bc9cdbab1e28c9c74cc0d30a4b7f04ddc217527"
+  },
+  "test": null,
+  "losses": [],
+  "fit_seconds": 4.8062,
+  "elapsed_seconds": 11.0789,
+  "runtime": {
+    "device": "cpu",
+    "processor": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+    "system": "Windows",
+    "python": "3.13.5",
+    "numpy": "2.5.5",
+    "pillow": "13.0.0",
+    "rss_mb": 80.64
+  }
+}

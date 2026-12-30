@@ -1,4 +1,5 @@
 """Binary image metrics with tie-aware ranking and explicit review accounting."""
+
 import numpy as np
 
 
@@ -13,19 +14,25 @@ def operating_point(y, scores, threshold, margin):
     fp = int(np.sum(~y & flagged))
     tp = int(np.sum(y & flagged))
     fn = int(np.sum(y & ~flagged))
-    return dict(
-        n=len(y), tn=tn, fp=fp, fn=fn, tp=tp, precision=rate(tp, tp + fp),
-        recall=rate(tp, tp + fn), f1=rate(2*tp, 2*tp + fp + fn),
-        fpr=rate(fp, fp + tn), fnr=rate(fn, fn + tp),
-        review_rate=float(np.mean(review)),
-        review_count=int(review.sum()),
-        misses_outside_review=int(np.sum(y & ~flagged & ~review)),
-    )
+    return {
+        "n": len(y),
+        "tn": tn,
+        "fp": fp,
+        "fn": fn,
+        "tp": tp,
+        "precision": rate(tp, tp + fp),
+        "recall": rate(tp, tp + fn),
+        "f1": rate(2 * tp, 2 * tp + fp + fn),
+        "fpr": rate(fp, fp + tn),
+        "fnr": rate(fn, fn + tp),
+        "review_rate": float(np.mean(review)),
+        "review_count": int(review.sum()),
+        "misses_outside_review": int(np.sum(y & ~flagged & ~review)),
+    }
 
 
 def arrays(rows):
-    return (np.array([r["y"] for r in rows], bool),
-            np.array([r["score"] for r in rows], float))
+    return (np.array([r["y"] for r in rows], bool), np.array([r["score"] for r in rows], float))
 
 
 def calibrate(rows, *, split):
@@ -43,7 +50,7 @@ def calibrate(rows, *, split):
 def rank_metrics(y, scores):
     positives, negatives = int(y.sum()), int((~y).sum())
     if not positives or not negatives:
-        return dict(auroc=None, ap=None)
+        return {"auroc": None, "ap": None}
     order = np.argsort(-scores, kind="stable")
     boundary = np.r_[scores[order][1:] != scores[order][:-1], True]
     tp = np.cumsum(y[order])[boundary]
@@ -51,7 +58,7 @@ def rank_metrics(y, scores):
     recall, fpr = tp / positives, fp / negatives
     ap = np.sum(np.diff(np.r_[0, recall]) * tp / (tp + fp))
     auroc = np.trapezoid(np.r_[0, recall], np.r_[0, fpr])
-    return dict(auroc=float(auroc), ap=float(ap))
+    return {"auroc": float(auroc), "ap": float(ap)}
 
 
 def summarize(rows, threshold, margin):
@@ -61,5 +68,5 @@ def summarize(rows, threshold, margin):
     for label in sorted({r["label"] for r in rows}):
         group = [r for r in rows if r["label"] == label]
         positives = sum(r["score"] >= threshold for r in group)
-        types[label] = dict(n=len(group), flagged=positives, flag_rate=positives / len(group))
+        types[label] = {"n": len(group), "flagged": positives, "flag_rate": positives / len(group)}
     return dict(**summary, by_type=types, rows=rows)

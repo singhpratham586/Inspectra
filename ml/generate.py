@@ -2,17 +2,17 @@
 
 All optical effects are synthetic. No images are read from a factory or API.
 """
+
 import json
-import math
 from functools import lru_cache
 
 import numpy as np
 from PIL import Image, ImageFilter
 
-from .catalog import MANIFEST, SAMPLES, digest, inventory, verify
+from .catalog import CATALOG, MANIFEST, SAMPLES, digest, inventory, verify
 
 Y, X = np.mgrid[-127.5:128.5, -127.5:128.5]
-OFFSET = dict(train=0.0, validation=0.055, test=-0.07, demo=0.03)
+OFFSET = {"train": 0.0, "validation": 0.055, "test": -0.07, "demo": 0.03}
 
 
 def _paint(a, dist, width, colour):
@@ -133,24 +133,39 @@ def truth(sample_id: str) -> Image.Image:
     return _render(sample_id)[1].copy()
 
 
+def texture(image):
+    # A coarse high-pass fingerprint catches geometry-preserving copies
+    # even if raw RGB metadata or sub-quantisation details differ.
+    gray = image.convert("L").resize((256, 256), Image.Resampling.BILINEAR)
+    high = np.asarray(gray, float) - np.asarray(gray.filter(ImageFilter.GaussianBlur(2)))
+    thumbnail = high.reshape(32, 8, 32, 8).mean(axis=(1, 3))
+    return np.packbits(thumbnail > 0).tobytes()
+
+
+def reference_check(image):
+    fingerprint = int.from_bytes(texture(image), "big")
+    if any((fingerprint ^ int(row["fingerprint"], 16)).bit_count() < 11 for row in CATALOG):
+        raise ValueError("Reference resembles a reserved specimen")
+    return fingerprint
+
+
 def build_manifest():
     rows = list(inventory())
     for row in rows:
         image, mask = _render(row["id"])
-        # A coarse high-pass fingerprint catches geometry-preserving copies
-        # even if raw RGB metadata or sub-quantisation details differ.
-        gray = image.convert("L")
-        high = np.asarray(gray, float) - np.asarray(gray.filter(ImageFilter.GaussianBlur(2)))
-        thumbnail = high.reshape(32, 8, 32, 8).mean(axis=(1, 3))
-        fingerprint = np.packbits(thumbnail > 0).tobytes()
-        row.update(sha256=digest(image.tobytes()), mask_sha256=digest(mask.tobytes()),
-                   texture_hash=digest(fingerprint), fingerprint=fingerprint.hex())
+        fingerprint = texture(image)
+        row.update(
+            sha256=digest(image.tobytes()),
+            mask_sha256=digest(mask.tobytes()),
+            texture_hash=digest(fingerprint),
+            fingerprint=fingerprint.hex(),
+        )
     # Guard against near repeats: a <1% bit difference is suspect for these
     # registered parts where most edges are expected to match.
-    values = [int(r.pop("fingerprint"), 16) for r in rows]
+    values = [int(r["fingerprint"], 16) for r in rows]
     for i, left in enumerate(values):
         for j in range(i):
-            if rows[i]["split"] != rows[j]["split"] and (left ^ values[j]).bit_count() < math.ceil(1024 * 0.01):
+            if rows[i]["split"] != rows[j]["split"] and (left ^ values[j]).bit_count() < 11:
                 raise ValueError("Near-duplicate across splits")
     verify(rows)
     return rows
@@ -160,6 +175,8 @@ if __name__ == "__main__":
     rows = build_manifest()
     body = json.dumps(rows, separators=(",", ":"))
     if MANIFEST.exists() and json.loads(MANIFEST.read_text()) != rows:
-        raise SystemExit("Rendered pixels differ from flange-v1. Check dependencies or version the new dataset.")
+        raise SystemExit(
+            "Rendered pixels differ from flange-v1. Check dependencies or version the new dataset."
+        )
     MANIFEST.write_text(body, encoding="utf8")
     print(f"Verified {len(rows)} specimens at {MANIFEST}")

@@ -1,8 +1,10 @@
-import unittest
 import json
+import unittest
+
 import numpy as np
-from ml.catalog import HERE
+
 from ml import recon
+from ml.catalog import HERE
 
 
 class ReconstructionTests(unittest.TestCase):
