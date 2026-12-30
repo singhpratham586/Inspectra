@@ -18,6 +18,7 @@ def station(request, monkeypatch):
     request.addfinalizer(workdir.cleanup)
     monkeypatch.setattr(db, "HOME", Path(workdir.name))
     monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.delenv("VERCEL", raising=False)
     monkeypatch.setattr(auth, "TRAINING", True)
     monkeypatch.setattr(auth, "SERVERLESS", False)
     monkeypatch.setenv("INSPECTRA_SECURE", "0")
@@ -65,6 +66,7 @@ def test_actual_candidate_fits_without_promoting(station):
 def test_timeout_recovery_and_retry_budget(tmp_path, monkeypatch):
     monkeypatch.setattr(db, "HOME", tmp_path)
     monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.delenv("VERCEL", raising=False)
     monkeypatch.setattr(auth, "TRAINING", True)
     db.initialize()
     user = auth.issue(auth.Response())
@@ -89,8 +91,8 @@ def test_request_driven_playback_no_training_or_background_worker(tmp_path, monk
     monkeypatch.setattr(auth, "SERVERLESS", True)
     monkeypatch.setattr(auth, "TRAINING", False)
     monkeypatch.delenv("DATABASE_URL", raising=False)
-    monkeypatch.setenv("INSPECTRA_SECURE", "0")
     monkeypatch.delenv("VERCEL", raising=False)
+    monkeypatch.setenv("INSPECTRA_SECURE", "0")
     # Only local DB. Exercise request-driven ticks and SSE session checks independently of hosting.
     db.initialize()
     from fastapi import FastAPI

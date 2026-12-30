@@ -5,6 +5,8 @@ from services.api import auth, db, stream
 
 
 def test_stream_tick_and_replay(tmp_path, monkeypatch):
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.delenv("VERCEL", raising=False)
     monkeypatch.setattr(db, "HOME", tmp_path)
     db.initialize()
     user = auth.issue(auth.Response())

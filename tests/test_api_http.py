@@ -11,6 +11,7 @@ from services.api.main import app, buckets
 @pytest.fixture
 def station(tmp_path, monkeypatch):
     monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.delenv("VERCEL", raising=False)
     monkeypatch.setattr(db, "HOME", tmp_path)
     monkeypatch.setattr(auth, "SERVERLESS", False)
     monkeypatch.setenv("INSPECTRA_SECURE", "0")
@@ -72,3 +73,23 @@ def test_reject_csrf_and_corruption_and_retain_only_normalized_media(station):
     a.post("/api/settings", json={"role": "viewer"})
     assert a.post("/api/inspect", json={"sample": "normal"}).status_code == 403
     assert a.post("/api/stream", json={"action": "play"}).status_code == 403
+
+
+def test_reference_consent_deduplication_and_isolation(station):
+    from ml import stream_sample
+    from services.api.images import as_png
+
+    a, b = station
+    a.get("/api/state")
+    b.get("/api/state")
+    reserved = {"file": ("reserved.png", a.get("/api/samples/normal").content, "image/png")}
+    assert a.post("/api/references", files=reserved).status_code == 409
+    fresh = {"file": ("reference.png", as_png(stream_sample(200)), "image/png")}
+    assert a.post("/api/preview", files=fresh).is_success
+    assert a.get("/api/state").json()["references"] == []
+    assert a.post("/api/references", files=fresh).is_success
+    assert a.post("/api/references", files=fresh).status_code == 409
+    record = a.get("/api/state").json()["references"][0]
+    assert a.get(record["image"]).status_code == 200
+    assert b.get(record["image"]).status_code == 403
+    assert b.get("/api/state").json()["references"] == []

@@ -12,6 +12,8 @@ from services.api import auth, db
 
 @pytest.fixture
 def clients(monkeypatch):
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.delenv("VERCEL", raising=False)
     with tempfile.TemporaryDirectory() as tmp:
         monkeypatch.setattr(db, "HOME", Path(tmp))
         monkeypatch.setenv("INSPECTRA_SECURE", "0")
