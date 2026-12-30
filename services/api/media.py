@@ -20,6 +20,12 @@ from .registry import bundled, describe
 router = APIRouter(prefix="/api")
 
 
+def synthetic_frame(key: str):
+    if key.startswith("stream-"):
+        return ml.stream_sample(int(key[7:]))
+    return ml.sample(valid_id(key))
+
+
 def private_record(row, user: Session):
     base = f"/api/media/{row['id']}"
     return dict(row, image=user.media(base + "/image"), heatmap=user.media(base + "/heatmap"))
@@ -48,9 +54,11 @@ def media(key: str, layer: Literal["image", "heatmap"], request: Request, until:
         row = conn.execute("SELECT result FROM runs WHERE ws=? AND id=?", (user.ws, key)).fetchone()
         run = json.loads(row["result"]) if row else None
     if run and run["sample"] != "upload":
-        frame = ml.sample(valid_id(run["sample"]))
+        frame = synthetic_frame(run["sample"])
         if run.get("gain") is not None:
             frame = ImageEnhance.Brightness(frame).enhance(run["gain"])
+        if hashlib.sha256(frame.tobytes()).hexdigest() != run["sha256"]:
+            raise HTTPException(409, "The synthetic generator no longer matches this inspection.")
         if layer == "heatmap":
             model_id = run["model"]
             root = registry.root_for(user.ws, model_id)
@@ -69,7 +77,8 @@ def media(key: str, layer: Literal["image", "heatmap"], request: Request, until:
 
 @lru_cache(maxsize=1)
 def samples():
-    return [dict(r, image=f"/api/samples/{r['id']}") for r in ml.CATALOG]
+    fields = ("id", "split", "label", "width", "height", "sha256", "batch")
+    return [dict({k: r[k] for k in fields}, image=f"/api/samples/{r['id']}") for r in ml.CATALOG]
 
 
 def valid_id(key: str, demo_only: bool = False):

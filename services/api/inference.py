@@ -104,11 +104,11 @@ def run(ws, key, model_id=None, uploaded=None, stream=None):
 
     with capacity():
         stage("acquire", key)
-        frame = ml.sample(key) if uploaded is None else uploaded
+        frame = media.synthetic_frame(key) if uploaded is None else uploaded
         shift = stream["shift"] if stream else key == "shift"
         gain = None
         if stream:
-            # Repeated simulated captures of a fixed set, with deterministic gain changes.
+            # Matched camera gains across reference and shifted batches.
             variation = 1 + ((stream["index"] * 7) % 19 - 9) * 0.002
             gain = (0.34 * variation) if shift else variation
             frame = ImageEnhance.Brightness(frame).enhance(gain)

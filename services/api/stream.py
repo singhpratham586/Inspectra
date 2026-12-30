@@ -13,8 +13,8 @@ from pydantic import field_validator
 from . import auth, db, inference
 
 router = APIRouter(prefix="/api")
-# Include quality and clean samples from the outset. A loop is explicitly a replay.
-ORDER = ("normal", "scratch", "blur", "normal", "dent", "stain", "normal", "normal")
+# Start each line with a guided sequence before fresh, independent render seeds.
+OPENING = ("normal", "scratch", "blur")
 MAX_FRAMES = 120
 
 
@@ -33,7 +33,9 @@ class Control(auth.Body):
 
 def capture(ws, state):
     try:
-        return inference.run(ws, ORDER[state["index"] % len(ORDER)], stream=state)
+        index = state["index"]
+        key = OPENING[index] if index < len(OPENING) else f"stream-{index - len(OPENING):06d}"
+        return inference.run(ws, key, stream=state)
     except Exception as exc:
         with db.transaction(True) as conn:
             changed = conn.execute(
