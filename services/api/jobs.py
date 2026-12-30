@@ -3,8 +3,10 @@
 import json
 from typing import Literal
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Request
 from pydantic import Field
+
+from services.worker import hosted
 
 from . import auth, db
 
@@ -27,6 +29,8 @@ def scope(request):
         raise HTTPException(
             503, "This deployment has no training worker. Run the documented local recipe."
         )
+    if auth.SERVERLESS:
+        hosted.recover(user.ws)
     return user.ws
 
 
@@ -38,7 +42,7 @@ def ensure_idle(conn, ws):
 
 
 @router.post("/train", status_code=202)
-def train(recipe: Recipe, request: Request):
+def train(recipe: Recipe, request: Request, tasks: BackgroundTasks):
     ws = scope(request)
     method = {"baseline": "recon", "memory": "patch"}.get(recipe.method, recipe.method)
     with db.transaction(True) as conn:
@@ -64,11 +68,13 @@ def train(recipe: Recipe, request: Request):
             (key, ws, recipe.request_id, method, model, db.utc(), json.dumps(refs)),
         )
         db.event(conn, ws, "job", f"{key} · {method} queued · {len(refs)} custom normals", model)
+        if auth.SERVERLESS:
+            hosted.start(conn, tasks, ws, key, model)
     return {"id": key}
 
 
 @router.post("/jobs")
-def change(command: Command, request: Request):
+def change(command: Command, request: Request, tasks: BackgroundTasks):
     ws = scope(request)
     with db.transaction(True) as conn:
         row = conn.execute("SELECT * FROM jobs WHERE ws=? AND id=?", (ws, command.id)).fetchone()
@@ -83,6 +89,8 @@ def change(command: Command, request: Request):
                 "UPDATE jobs SET status='queued',model=?,started=NULL,error='',progress=0 WHERE id=?",
                 (model, command.id),
             )
+            if auth.SERVERLESS:
+                hosted.start(conn, tasks, ws, command.id, model)
         else:
             if row["status"] not in ("queued", "running"):
                 raise HTTPException(409, "Experiment has already ended.")

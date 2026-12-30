@@ -38,6 +38,11 @@ export interface Metrics {
 export interface Model {
   id: string
   method: string
+  train_count: number
+  references: string[]
+  fit_seconds: number
+  elapsed_seconds: number
+  losses: number[]
   threshold: number
   sha256: string
   bytes: number
@@ -112,6 +117,7 @@ export interface State extends PublicData {
     demo: boolean
     auth_enabled: boolean
     training: boolean
+    training_mode: 'request' | 'worker' | 'disabled'
     can_switch: boolean
     provider: string
     retention: number

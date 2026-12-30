@@ -4,6 +4,7 @@ import time
 from pathlib import Path
 
 import pytest
+from fastapi import BackgroundTasks
 from fastapi.testclient import TestClient
 
 from services.api import auth, db, jobs, stream
@@ -72,17 +73,17 @@ def test_timeout_recovery_and_retry_budget(tmp_path, monkeypatch):
     user = auth.issue(auth.Response())
     monkeypatch.setattr(jobs, "scope", lambda _: user.ws)
     monkeypatch.setattr(supervisor, "TIMEOUT", 0)
-    key = jobs.train(jobs.Recipe(request_id="timeout", method="recon"), None)["id"]
+    key = jobs.train(jobs.Recipe(request_id="timeout", method="recon"), None, BackgroundTasks())["id"]
     claimed = supervisor.claim()
     supervisor.execute(claimed, threading.Event())
     with db.transaction() as conn:
         assert "timed out" in conn.execute("SELECT error FROM jobs").fetchone()[0]
     cmd = jobs.Command(id=key, action="retry")
-    jobs.change(cmd, None)
+    jobs.change(cmd, None, BackgroundTasks())
     supervisor.claim()
     supervisor.recover()
     with pytest.raises(auth.HTTPException) as exc:
-        jobs.change(cmd, None)
+        jobs.change(cmd, None, BackgroundTasks())
     assert exc.value.status_code == 409
 
 

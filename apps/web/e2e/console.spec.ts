@@ -150,6 +150,10 @@ test('training respects the host capability and records a new candidate when ena
   expect(candidate.stage).toBe('candidate')
   expect(candidate.validation.n).toBe(finished.dataset.counts.validation)
   expect(candidate.test).toBeFalsy()
+  if (finished.workspace.demo) {
+    const reset = await page.request.post('/api/reset', {data:{}})
+    expect(reset.ok()).toBeTruthy()
+  }
 })
 
 test('all console routes fit the supported viewports', async ({page}) => {

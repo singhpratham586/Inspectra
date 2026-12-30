@@ -1,6 +1,6 @@
 export async function api<T>(path: string, body?: object, signal?: AbortSignal): Promise<T> {
   const multipart = body instanceof FormData
-  const timeout = AbortSignal.timeout(30000)
+  const timeout = AbortSignal.timeout(['/train', '/jobs'].includes(path) ? 125000 : 30000)
   const res = await fetch('/api' + path, {
     signal: signal ? AbortSignal.any([timeout, signal]) : timeout,
     method: body ? 'POST' : 'GET',

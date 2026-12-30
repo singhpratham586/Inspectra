@@ -87,6 +87,7 @@ export default function Workspace() {
     }
   }
   function navigate() {
+    choose('')
     route(current())
     url(location.href)
     open(false)
@@ -193,7 +194,10 @@ export default function Workspace() {
       </main>
     )
   const w = state.workspace,
-    model = state.models.find((m) => m.id === (selection || w.active)) || state.models[0]
+    params = new URL(path).searchParams,
+    historical = state.inspections.find((i) => i.id === params.get('id')),
+    target = page === 'inspect' && (selection || historical?.model || params.get('model')),
+    model = state.models.find((m) => m.id === target) || state.models.find((m) => m.id === w.active)!
   const pending = state.inspections.filter((i) => {
     const r = state.reviews.find((r) => r.inspection === i.id)
     return r ? r.label === 'review' : i.decision !== 'pass'

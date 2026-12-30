@@ -18,7 +18,7 @@ router = APIRouter(prefix="/api")
 TTL = 86400
 COOKIE = "inspectra_session"
 SERVERLESS = os.environ.get("VERCEL") == "1"
-TRAINING = not SERVERLESS and os.environ.get("INSPECTRA_TRAINING", "1") == "1"
+TRAINING = (not SERVERLESS or db.hosted()) and os.environ.get("INSPECTRA_TRAINING", "1") == "1"
 ROLES = ("owner", "engineer", "reviewer", "viewer")
 
 
@@ -191,6 +191,12 @@ def settings(change: Settings, request: Request):
     return {"ok": True}
 
 
+def training_mode():
+    if not TRAINING:
+        return "disabled"
+    return "request" if SERVERLESS else "worker"
+
+
 def workspace(row, user: Session):
     return {
         "id": user.ws,
@@ -203,6 +209,7 @@ def workspace(row, user: Session):
         "demo": user.demo,
         "can_switch": user.demo,
         "training": TRAINING,
+        "training_mode": training_mode(),
         "provider": "local",
         "retention": 24 if user.demo else None,
         "auth_enabled": bool(credentials()),

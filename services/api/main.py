@@ -16,6 +16,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 
 import ml
+from services.worker import hosted
 
 from . import auth, db, inference, media, registry, stream, telemetry
 from . import jobs as job_api
@@ -52,7 +53,7 @@ async def lifespan(app):
     workers = []
     if not auth.SERVERLESS:
         workers.append(threading.Thread(target=stream.loop, args=(stop,), daemon=True))
-    if auth.TRAINING:
+    if auth.TRAINING and not auth.SERVERLESS:
         from services.worker import supervisor
 
         supervisor.recover()
@@ -238,6 +239,7 @@ def ready():
         "models": models,
         "storage": "postgres" if db.hosted() else "sqlite",
         "training": auth.TRAINING,
+        "training_mode": auth.training_mode(),
         "stream": "request" if auth.SERVERLESS else "background",
     }
 
@@ -246,7 +248,8 @@ def jobs(conn, ws):
     return [
         dict(row, logs=json.loads(row["logs"]))
         for row in conn.execute(
-            "SELECT id,ts,model,method,status,progress,logs,error,attempts FROM jobs WHERE ws=? ORDER BY ts DESC",
+            "SELECT id,ts,model,method,status,progress,logs,error,attempts,started "
+            "FROM jobs WHERE ws=? ORDER BY ts DESC",
             (ws,),
         )
     ]
@@ -284,6 +287,10 @@ def state(request: Request, response: Response):
             "events": db.history(conn, ws),
             "jobs": jobs(conn, ws),
         }
+    if auth.SERVERLESS and any(hosted.expired(row) for row in data["jobs"]):
+        hosted.recover(ws)
+        with db.transaction() as conn:
+            data.update(jobs=jobs(conn, ws), events=db.history(conn, ws))
     data.update(
         dataset=ml.DATASET,
         samples=media.samples(),

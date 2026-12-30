@@ -461,7 +461,7 @@ const nodes = [
   [
     Cpu,
     'Training worker',
-    'A separate local worker fits models and checks validation policy. Public fitting is disabled on Vercel.',
+    'Train a model on normal parts and check it against 80 validation images. Each run saves a candidate you can try before promotion.',
   ],
   [
     Layers3,

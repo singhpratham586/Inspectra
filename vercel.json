@@ -4,7 +4,7 @@
  "installCommand":"npm ci --prefix apps/web --no-audit",
  "buildCommand":"npm run build --prefix apps/web",
  "outputDirectory":"apps/web/dist",
- "functions":{"api/index.py":{"maxDuration":60,"includeFiles":"{ml/**,services/**}","excludeFiles":"{docs/**,tests/**,apps/**,node_modules/**}"}},
+ "functions":{"api/index.py":{"maxDuration":120,"includeFiles":"{ml/**,services/**}","excludeFiles":"{docs/**,tests/**,apps/**,node_modules/**}"}},
  "rewrites":[
   {"source":"/api/:path*","destination":"/api/index"},
   {"source":"/docs","destination":"/api/index"},
