@@ -14,3 +14,59 @@
 .cx-specimens button:hover { border-color: var(--cx-dim); }
 .cx-specimens button[aria-pressed=true] { color: var(--cx-brand); border-color: var(--cx-brand); }
 .cx-preview { width: 100%; height: 190px; object-fit: contain; background: var(--cx-bg); border-radius: 5px; }
+.cx-import-bar {
+  padding: 16px 20px;
+  border-radius: inherit;
+  background: linear-gradient(95deg, color-mix(in srgb, var(--cx-brand) 5%, transparent), transparent);
+}
+.cx-import-bar h3 { font-size: 16px; margin-bottom: 4px; }
+.cx-import-bar h3 code { color: var(--cx-brand); margin-left: 8px; }
+.cx-import .cx-body { border-top: 1px solid var(--cx-line); }
+.cx-import-name, .cx-import-summary { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; }
+.cx-import-summary { align-items: center; justify-content: space-between; }
+.cx-import-summary > div { flex: 1 1 300px; display: grid; gap: 4px; }
+.cx-import .cx-set[aria-pressed=true] { color: var(--cx-brand); border-color: var(--cx-brand); }
+.cx-group-grid { display: grid; gap: 12px; grid-template-columns: repeat(3, minmax(0,1fr)); }
+.cx-import-group {
+  border: 1px dashed var(--cx-line);
+  border-radius: 8px;
+  padding: 14px;
+  background: var(--cx-bg);
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+.cx-import-group.over { border-color: var(--cx-brand); background: var(--cx-top); }
+.cx-import-group > p { min-height: 3em; }
+.cx-import-group code { color: var(--cx-brand); }
+.cx-thumbs {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: repeat(auto-fill,minmax(62px,1fr));
+  max-height: 205px;
+  overflow-y: auto;
+}
+.cx-thumbs figure { position: relative; }
+.cx-thumbs img { width: 100%; aspect-ratio: 1; display: block; border-radius: 4px; background: var(--cx-top); }
+.cx-thumbs button {
+  background: var(--cx-bg);
+  border: 1px solid var(--cx-line);
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  border-radius: 5px;
+}
+.cx-thumbs button:hover { color: var(--cx-fail); }
+.cx-thumbs figcaption { font: 11px/1.8 var(--cx-mono); color: var(--cx-dim); }
+@container console (max-width: 780px) {
+  .cx-group-grid { grid-template-columns: 1fr; }
+  .cx-import-group > p { min-height: 0; }
+  .cx-import-bar { padding: 14px; }
+  .cx-import-name, .cx-import-summary { align-items: stretch; flex-direction: column; }
+  .cx-import-name label.cx-field, .cx-import-summary > div { flex-basis: auto; }
+  .cx-thumbs button { width: 30px; height: 30px; }
+}

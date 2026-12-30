@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { ArrowRight, ChevronLeft, ChevronRight, FileImage, LockKeyhole } from 'lucide-react'
 import type { PageProps } from '../types'
 import { Card, Empty, Readings, Tabs, Tag, human } from './kit'
+import DatasetImport from './DatasetImport'
 import './datasets.css'
 
 type Preview = {
@@ -56,7 +57,7 @@ function ImportPreview({ act, busy, state }: PageProps) {
       <div className="cx-row"><Tag value="pass">Valid {preview.format}</Tag><code>{preview.width} × {preview.height} px</code></div>
       <details><summary>File SHA-256</summary><code>{preview.sha256}</code></details>
       {invalid ? <p className="cx-warn">Choose a brighter, sharper image before approving this part.</p> : canApprove ? <>
-        <p>Approve only a correctly aligned, defect-free flange. Every subsequent experiment will include this reference in its training set.</p>
+        <p>Approve only a correctly aligned, defect-free flange. Future Flange-256 experiments include this reference. Workspace datasets stay separate.</p>
         <button className="btn primary small" disabled={busy || refs.length >= 6} onClick={approve}>Approve as normal reference</button>
       </> : <p>Only owners and engineers can approve new normal references.</p>}
     </div>}
@@ -86,6 +87,7 @@ export default function Datasets(props: PageProps) {
     demo: 'Interactive examples for live inference, including acquisition faults.',
   }
   return <>
+    <DatasetImport {...props}/>
     <div className="cx-row">
       <div><h3>{dataset.name} · {dataset.category}</h3><code className="cx-dim">{dataset.id}</code></div>
       <span className="cx-actions cx-dim"><LockKeyhole size={15}/> Read-only version</span>
