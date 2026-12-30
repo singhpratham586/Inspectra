@@ -1,0 +1,47 @@
+{
+  "processor": "AMD Ryzen 5 5600H with Radeon Graphics",
+  "runtime": {
+    "device": "cpu",
+    "processor": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+    "system": "Windows",
+    "python": "3.13.5",
+    "numpy": "2.5.5",
+    "pillow": "13.0.0",
+    "rss_mb": 146.62
+  },
+  "onnx": "1.24.0",
+  "onnxruntime": "1.32.0",
+  "onnx_sha256": "356e06e2ffa13b353ce8465a2f5a54ea142d1e9ec3cef4329b00c3e8701e128e",
+  "parity": {
+    "frames": 80,
+    "max_pixel_error": 5.9604644775390625e-06,
+    "max_score_error": 1.2212575014214355e-05,
+    "decision_differences": 0
+  },
+  "results": {
+    "recon-v1 \u00b7 NumPy": {
+      "n": 80,
+      "bytes": 977312,
+      "p50_pre_ms": 0.72115,
+      "p50_ms": 1.4619,
+      "p95_ms": 2.2024549999999996,
+      "images_s": 603.1604097570242
+    },
+    "recon-v1 \u00b7 ONNX CPU": {
+      "n": 80,
+      "bytes": 1114715,
+      "p50_pre_ms": 0.9945999999999999,
+      "p50_ms": 1.8628,
+      "p95_ms": 2.089685,
+      "images_s": 576.2414221062056
+    },
+    "patch-v1 \u00b7 NumPy": {
+      "n": 80,
+      "bytes": 568966,
+      "p50_pre_ms": 1.0799500000000002,
+      "p50_ms": 6.978400000000001,
+      "p95_ms": 8.00865,
+      "images_s": 145.3811676143096
+    }
+  }
+}
