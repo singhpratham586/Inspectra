@@ -631,7 +631,891 @@
     "split": "validation",
     "split_hash": "b15ef431eee95789c61dcc090bc9cdbab1e28c9c74cc0d30a4b7f04ddc217527"
   },
-  "test": null,
+  "test": {
+    "n": 120,
+    "tn": 58,
+    "fp": 2,
+    "fn": 0,
+    "tp": 60,
+    "precision": 0.967741935483871,
+    "recall": 1.0,
+    "f1": 0.9836065573770492,
+    "fpr": 0.03333333333333333,
+    "fnr": 0.0,
+    "review_rate": 0.058333333333333334,
+    "review_count": 7,
+    "misses_outside_review": 0,
+    "auroc": 0.9988888888888888,
+    "ap": 0.9989159175039661,
+    "by_type": {
+      "dent": {
+        "n": 20,
+        "flagged": 20,
+        "flag_rate": 1.0
+      },
+      "normal": {
+        "n": 60,
+        "flagged": 2,
+        "flag_rate": 0.03333333333333333
+      },
+      "scratch": {
+        "n": 20,
+        "flagged": 20,
+        "flag_rate": 1.0
+      },
+      "stain": {
+        "n": 20,
+        "flagged": 20,
+        "flag_rate": 1.0
+      }
+    },
+    "rows": [
+      {
+        "id": "test-000",
+        "split": "test",
+        "label": "normal",
+        "y": 0,
+        "score": 0.15991927414870277
+      },
+      {
+        "id": "test-001",
+        "split": "test",
+        "label": "scratch",
+        "y": 1,
+        "score": 0.5217101920372856
+      },
+      {
+        "id": "test-002",
+        "split": "test",
+        "label": "normal",
+        "y": 0,
+        "score": 0.14143748698093478
+      },
+      {
+        "id": "test-003",
+        "split": "test",
+        "label": "dent",
+        "y": 1,
+        "score": 0.5677079774990995
+      },
+      {
+        "id": "test-004",
+        "split": "test",
+        "label": "normal",
+        "y": 0,
+        "score": 0.20449600956749914
+      },
+      {
+        "id": "test-005",
+        "split": "test",
+        "label": "stain",
+        "y": 1,
+        "score": 0.5083735453487734
+      },
+      {
+        "id": "test-006",
+        "split": "test",
+        "label": "normal",
+        "y": 0,
+        "score": 0.30663952248588994
+      },
+      {
+        "id": "test-007",
+        "split": "test",
+        "label": "scratch",
+        "y": 1,
+        "score": 0.6742388635255396
+      },
+      {
+        "id": "test-008",
+        "split": "test",
+        "label": "normal",
+        "y": 0,
+        "score": 0.17479939291579108
+      },
+      {
+        "id": "test-009",
+        "split": "test",
+        "label": "dent",
+        "y": 1,
+        "score": 0.36018661549140746
+      },
+      {
+        "id": "test-010",
+        "split": "test",
+        "label": "normal",
+        "y": 0,
+        "score": 0.2195790725393849
+      },
+      {
+        "id": "test-011",
+        "split": "test",
+        "label": "stain",
+        "y": 1,
+        "score": 0.3389847466153705
+      },
+      {
+        "id": "test-012",
+        "split": "test",
+        "label": "normal",
+        "y": 0,
+        "score": 0.17980167486330925
+      },
+      {
+        "id": "test-013",
+        "split": "test",
+        "label": "scratch",
+        "y": 1,
+        "score": 0.6747560643730051
+      },
+      {
+        "id": "test-014",
+        "split": "test",
+        "label": "normal",
+        "y": 0,
+        "score": 0.15030750864573736
+      },
+      {
+        "id": "test-015",
+        "split": "test",
+        "label": "dent",
+        "y": 1,
+        "score": 0.5860661601945278
+      },
+      {
+        "id": "test-016",
+        "split": "test",
+        "label": "normal",
+        "y": 0,
+        "score": 0.14027975669069692
+      },
+      {
+        "id": "test-017",
+        "split": "test",
+        "label": "stain",
+        "y": 1,
+        "score": 0.5161223571125186
+      },
+      {
+        "id": "test-018",
+        "split": "test",
+        "label": "normal",
+        "y": 0,
+        "score": 0.136867623570332
+      },
+      {
+        "id": "test-019",
+        "split": "test",
+        "label": "scratch",
+        "y": 1,
+        "score": 0.6984086854304131
+      },
+      {
+        "id": "test-020",
+        "split": "test",
+        "label": "normal",
+        "y": 0,
+        "score": 0.16089885258727904
+      },
+      {
+        "id": "test-021",
+        "split": "test",
+        "label": "dent",
+        "y": 1,
+        "score": 0.580301633085184
+      },
+      {
+        "id": "test-022",
+        "split": "test",
+        "label": "normal",
+        "y": 0,
+        "score": 0.16487021019027037
+      },
+      {
+        "id": "test-023",
+        "split": "test",
+        "label": "stain",
+        "y": 1,
+        "score": 0.3228280808685513
+      },
+      {
+        "id": "test-024",
+        "split": "test",
+        "label": "normal",
+        "y": 0,
+        "score": 0.12897061070841714
+      },
+      {
+        "id": "test-025",
+        "split": "test",
+        "label": "scratch",
+        "y": 1,
+        "score": 0.6356749362816654
+      },
+      {
+        "id": "test-026",
+        "split": "test",
+        "label": "normal",
+        "y": 0,
+        "score": 0.15475686417120957
+      },
+      {
+        "id": "test-027",
+        "split": "test",
+        "label": "dent",
+        "y": 1,
+        "score": 0.6998968613331082
+      },
+      {
+        "id": "test-028",
+        "split": "test",
+        "label": "normal",
+        "y": 0,
+        "score": 0.26356389760998955
+      },
+      {
+        "id": "test-029",
+        "split": "test",
+        "label": "stain",
+        "y": 1,
+        "score": 0.4974300273859215
+      },
+      {
+        "id": "test-030",
+        "split": "test",
+        "label": "normal",
+        "y": 0,
+        "score": 0.16352342225948033
+      },
+      {
+        "id": "test-031",
+        "split": "test",
+        "label": "scratch",
+        "y": 1,
+        "score": 0.6435441891636088
+      },
+      {
+        "id": "test-032",
+        "split": "test",
+        "label": "normal",
+        "y": 0,
+        "score": 0.16235411635435287
+      },
+      {
+        "id": "test-033",
+        "split": "test",
+        "label": "dent",
+        "y": 1,
+        "score": 0.580613069455351
+      },
+      {
+        "id": "test-034",
+        "split": "test",
+        "label": "normal",
+        "y": 0,
+        "score": 0.13787927996195454
+      },
+      {
+        "id": "test-035",
+        "split": "test",
+        "label": "stain",
+        "y": 1,
+        "score": 0.5735977743701733
+      },
+      {
+        "id": "test-036",
+        "split": "test",
+        "label": "normal",
+        "y": 0,
+        "score": 0.19033144794458082
+      },
+      {
+        "id": "test-037",
+        "split": "test",
+        "label": "scratch",
+        "y": 1,
+        "score": 0.3148009987248252
+      },
+      {
+        "id": "test-038",
+        "split": "test",
+        "label": "normal",
+        "y": 0,
+        "score": 0.13131564687530212
+      },
+      {
+        "id": "test-039",
+        "split": "test",
+        "label": "dent",
+        "y": 1,
+        "score": 0.7036708617474043
+      },
+      {
+        "id": "test-040",
+        "split": "test",
+        "label": "normal",
+        "y": 0,
+        "score": 0.22213350125921227
+      },
+      {
+        "id": "test-041",
+        "split": "test",
+        "label": "stain",
+        "y": 1,
+        "score": 0.5934318263173398
+      },
+      {
+        "id": "test-042",
+        "split": "test",
+        "label": "normal",
+        "y": 0,
+        "score": 0.22221418912561694
+      },
+      {
+        "id": "test-043",
+        "split": "test",
+        "label": "scratch",
+        "y": 1,
+        "score": 0.28473587135319367
+      },
+      {
+        "id": "test-044",
+        "split": "test",
+        "label": "normal",
+        "y": 0,
+        "score": 0.15271253160862025
+      },
+      {
+        "id": "test-045",
+        "split": "test",
+        "label": "dent",
+        "y": 1,
+        "score": 0.6991522468000752
+      },
+      {
+        "id": "test-046",
+        "split": "test",
+        "label": "normal",
+        "y": 0,
+        "score": 0.13679937276112994
+      },
+      {
+        "id": "test-047",
+        "split": "test",
+        "label": "stain",
+        "y": 1,
+        "score": 0.5083991511035542
+      },
+      {
+        "id": "test-048",
+        "split": "test",
+        "label": "normal",
+        "y": 0,
+        "score": 0.17685908475490142
+      },
+      {
+        "id": "test-049",
+        "split": "test",
+        "label": "scratch",
+        "y": 1,
+        "score": 0.590173534858105
+      },
+      {
+        "id": "test-050",
+        "split": "test",
+        "label": "normal",
+        "y": 0,
+        "score": 0.13147080170180506
+      },
+      {
+        "id": "test-051",
+        "split": "test",
+        "label": "dent",
+        "y": 1,
+        "score": 0.6097359451153955
+      },
+      {
+        "id": "test-052",
+        "split": "test",
+        "label": "normal",
+        "y": 0,
+        "score": 0.17510566894256316
+      },
+      {
+        "id": "test-053",
+        "split": "test",
+        "label": "stain",
+        "y": 1,
+        "score": 0.2823032848473815
+      },
+      {
+        "id": "test-054",
+        "split": "test",
+        "label": "normal",
+        "y": 0,
+        "score": 0.13439885605344748
+      },
+      {
+        "id": "test-055",
+        "split": "test",
+        "label": "scratch",
+        "y": 1,
+        "score": 0.6380836576856505
+      },
+      {
+        "id": "test-056",
+        "split": "test",
+        "label": "normal",
+        "y": 0,
+        "score": 0.16071598054213812
+      },
+      {
+        "id": "test-057",
+        "split": "test",
+        "label": "dent",
+        "y": 1,
+        "score": 0.6625161501906301
+      },
+      {
+        "id": "test-058",
+        "split": "test",
+        "label": "normal",
+        "y": 0,
+        "score": 0.22875322610582588
+      },
+      {
+        "id": "test-059",
+        "split": "test",
+        "label": "stain",
+        "y": 1,
+        "score": 0.5659273922588777
+      },
+      {
+        "id": "test-060",
+        "split": "test",
+        "label": "normal",
+        "y": 0,
+        "score": 0.14381061173298626
+      },
+      {
+        "id": "test-061",
+        "split": "test",
+        "label": "scratch",
+        "y": 1,
+        "score": 0.5058278507045246
+      },
+      {
+        "id": "test-062",
+        "split": "test",
+        "label": "normal",
+        "y": 0,
+        "score": 0.15726702897953893
+      },
+      {
+        "id": "test-063",
+        "split": "test",
+        "label": "dent",
+        "y": 1,
+        "score": 0.6851565044497274
+      },
+      {
+        "id": "test-064",
+        "split": "test",
+        "label": "normal",
+        "y": 0,
+        "score": 0.18252290880984307
+      },
+      {
+        "id": "test-065",
+        "split": "test",
+        "label": "stain",
+        "y": 1,
+        "score": 0.5143587923413339
+      },
+      {
+        "id": "test-066",
+        "split": "test",
+        "label": "normal",
+        "y": 0,
+        "score": 0.12663868800508443
+      },
+      {
+        "id": "test-067",
+        "split": "test",
+        "label": "scratch",
+        "y": 1,
+        "score": 0.4575944205201897
+      },
+      {
+        "id": "test-068",
+        "split": "test",
+        "label": "normal",
+        "y": 0,
+        "score": 0.18864757408605898
+      },
+      {
+        "id": "test-069",
+        "split": "test",
+        "label": "dent",
+        "y": 1,
+        "score": 0.6843768564808067
+      },
+      {
+        "id": "test-070",
+        "split": "test",
+        "label": "normal",
+        "y": 0,
+        "score": 0.159155176714296
+      },
+      {
+        "id": "test-071",
+        "split": "test",
+        "label": "stain",
+        "y": 1,
+        "score": 0.5539095003523018
+      },
+      {
+        "id": "test-072",
+        "split": "test",
+        "label": "normal",
+        "y": 0,
+        "score": 0.15972822877099868
+      },
+      {
+        "id": "test-073",
+        "split": "test",
+        "label": "scratch",
+        "y": 1,
+        "score": 0.4892310913303985
+      },
+      {
+        "id": "test-074",
+        "split": "test",
+        "label": "normal",
+        "y": 0,
+        "score": 0.2505348963576691
+      },
+      {
+        "id": "test-075",
+        "split": "test",
+        "label": "dent",
+        "y": 1,
+        "score": 0.4954754258166264
+      },
+      {
+        "id": "test-076",
+        "split": "test",
+        "label": "normal",
+        "y": 0,
+        "score": 0.17372024147046475
+      },
+      {
+        "id": "test-077",
+        "split": "test",
+        "label": "stain",
+        "y": 1,
+        "score": 0.5435308951593655
+      },
+      {
+        "id": "test-078",
+        "split": "test",
+        "label": "normal",
+        "y": 0,
+        "score": 0.2882195968065391
+      },
+      {
+        "id": "test-079",
+        "split": "test",
+        "label": "scratch",
+        "y": 1,
+        "score": 0.4854142095437397
+      },
+      {
+        "id": "test-080",
+        "split": "test",
+        "label": "normal",
+        "y": 0,
+        "score": 0.13970948698762292
+      },
+      {
+        "id": "test-081",
+        "split": "test",
+        "label": "dent",
+        "y": 1,
+        "score": 0.7120700559528016
+      },
+      {
+        "id": "test-082",
+        "split": "test",
+        "label": "normal",
+        "y": 0,
+        "score": 0.17294158462767542
+      },
+      {
+        "id": "test-083",
+        "split": "test",
+        "label": "stain",
+        "y": 1,
+        "score": 0.3927011175873159
+      },
+      {
+        "id": "test-084",
+        "split": "test",
+        "label": "normal",
+        "y": 0,
+        "score": 0.15972010117048582
+      },
+      {
+        "id": "test-085",
+        "split": "test",
+        "label": "scratch",
+        "y": 1,
+        "score": 0.3931137583973461
+      },
+      {
+        "id": "test-086",
+        "split": "test",
+        "label": "normal",
+        "y": 0,
+        "score": 0.21807601170862148
+      },
+      {
+        "id": "test-087",
+        "split": "test",
+        "label": "dent",
+        "y": 1,
+        "score": 0.6109289682368884
+      },
+      {
+        "id": "test-088",
+        "split": "test",
+        "label": "normal",
+        "y": 0,
+        "score": 0.2367097006580911
+      },
+      {
+        "id": "test-089",
+        "split": "test",
+        "label": "stain",
+        "y": 1,
+        "score": 0.520715021019084
+      },
+      {
+        "id": "test-090",
+        "split": "test",
+        "label": "normal",
+        "y": 0,
+        "score": 0.15105994967038675
+      },
+      {
+        "id": "test-091",
+        "split": "test",
+        "label": "scratch",
+        "y": 1,
+        "score": 0.7075457999484234
+      },
+      {
+        "id": "test-092",
+        "split": "test",
+        "label": "normal",
+        "y": 0,
+        "score": 0.15300821384220104
+      },
+      {
+        "id": "test-093",
+        "split": "test",
+        "label": "dent",
+        "y": 1,
+        "score": 0.4743065256404576
+      },
+      {
+        "id": "test-094",
+        "split": "test",
+        "label": "normal",
+        "y": 0,
+        "score": 0.14231815179558482
+      },
+      {
+        "id": "test-095",
+        "split": "test",
+        "label": "stain",
+        "y": 1,
+        "score": 0.44861302754169907
+      },
+      {
+        "id": "test-096",
+        "split": "test",
+        "label": "normal",
+        "y": 0,
+        "score": 0.27968775293298886
+      },
+      {
+        "id": "test-097",
+        "split": "test",
+        "label": "scratch",
+        "y": 1,
+        "score": 0.6343030604017109
+      },
+      {
+        "id": "test-098",
+        "split": "test",
+        "label": "normal",
+        "y": 0,
+        "score": 0.17936747684039306
+      },
+      {
+        "id": "test-099",
+        "split": "test",
+        "label": "dent",
+        "y": 1,
+        "score": 0.623304046649703
+      },
+      {
+        "id": "test-100",
+        "split": "test",
+        "label": "normal",
+        "y": 0,
+        "score": 0.12485339562858631
+      },
+      {
+        "id": "test-101",
+        "split": "test",
+        "label": "stain",
+        "y": 1,
+        "score": 0.4173125560833134
+      },
+      {
+        "id": "test-102",
+        "split": "test",
+        "label": "normal",
+        "y": 0,
+        "score": 0.14432318793421975
+      },
+      {
+        "id": "test-103",
+        "split": "test",
+        "label": "scratch",
+        "y": 1,
+        "score": 0.33892703845411554
+      },
+      {
+        "id": "test-104",
+        "split": "test",
+        "label": "normal",
+        "y": 0,
+        "score": 0.14659312245990996
+      },
+      {
+        "id": "test-105",
+        "split": "test",
+        "label": "dent",
+        "y": 1,
+        "score": 0.3155196141909088
+      },
+      {
+        "id": "test-106",
+        "split": "test",
+        "label": "normal",
+        "y": 0,
+        "score": 0.1400627038935864
+      },
+      {
+        "id": "test-107",
+        "split": "test",
+        "label": "stain",
+        "y": 1,
+        "score": 0.6267949500892777
+      },
+      {
+        "id": "test-108",
+        "split": "test",
+        "label": "normal",
+        "y": 0,
+        "score": 0.1482462189871925
+      },
+      {
+        "id": "test-109",
+        "split": "test",
+        "label": "scratch",
+        "y": 1,
+        "score": 0.3314806403438051
+      },
+      {
+        "id": "test-110",
+        "split": "test",
+        "label": "normal",
+        "y": 0,
+        "score": 0.2059433290406198
+      },
+      {
+        "id": "test-111",
+        "split": "test",
+        "label": "dent",
+        "y": 1,
+        "score": 0.6700748886143449
+      },
+      {
+        "id": "test-112",
+        "split": "test",
+        "label": "normal",
+        "y": 0,
+        "score": 0.1645796983747411
+      },
+      {
+        "id": "test-113",
+        "split": "test",
+        "label": "stain",
+        "y": 1,
+        "score": 0.6261920933705185
+      },
+      {
+        "id": "test-114",
+        "split": "test",
+        "label": "normal",
+        "y": 0,
+        "score": 0.16856710714276377
+      },
+      {
+        "id": "test-115",
+        "split": "test",
+        "label": "scratch",
+        "y": 1,
+        "score": 0.692093369882177
+      },
+      {
+        "id": "test-116",
+        "split": "test",
+        "label": "normal",
+        "y": 0,
+        "score": 0.25396159242331423
+      },
+      {
+        "id": "test-117",
+        "split": "test",
+        "label": "dent",
+        "y": 1,
+        "score": 0.4251644365050523
+      },
+      {
+        "id": "test-118",
+        "split": "test",
+        "label": "normal",
+        "y": 0,
+        "score": 0.16805944016537364
+      },
+      {
+        "id": "test-119",
+        "split": "test",
+        "label": "stain",
+        "y": 1,
+        "score": 0.5419298012567608
+      }
+    ],
+    "iou": 0.5507334222329979,
+    "threshold": 0.2820331938211293,
+    "split": "test",
+    "split_hash": "3141d2ee16432a5898fb6d7ad0baef54e11645ad0532608007474851b730df5d"
+  },
   "losses": [],
   "fit_seconds": 4.8062,
   "elapsed_seconds": 11.0789,
