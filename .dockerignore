@@ -1,0 +1,15 @@
+**
+!requirements.txt
+!ml/
+!ml/**
+!services/
+!services/**
+!apps/
+!apps/web/
+!apps/web/**
+**/__pycache__
+**/.env*
+**/node_modules
+**/dist
+**/test-results
+**/playwright-report

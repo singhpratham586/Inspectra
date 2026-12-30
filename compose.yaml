@@ -1,0 +1,17 @@
+name: inspectra
+services:
+  station:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      INSPECTRA_TRAINING: "1"
+    volumes:
+      - station:/var/lib/inspectra
+    init: true
+    mem_limit: 1400m
+    cpus: 2.0
+    security_opt:
+      - no-new-privileges:true
+volumes:
+  station: {}

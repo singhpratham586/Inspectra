@@ -1,0 +1,51 @@
+name: Verify Inspectra
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      OPENBLAS_NUM_THREADS: 1
+      OMP_NUM_THREADS: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - name: Scan committed files for credentials
+        run: |
+          if git grep -IlE 'BEGIN (RSA|OPENSSH|EC) PRIVATE KEY|gh[pousr]_[0-9a-zA-Z]{25}|AKIA[0-9A-Z]{16}|postgresql://[^[:space:]]+:[^[:space:]]+@' -- . ':!.github/workflows/verify.yml'; then exit 1; fi
+      - run: pip install -r requirements-dev.txt
+      - run: python -m ruff check services ml tests api scripts
+      - run: python -m pytest -q
+      - run: npm ci --prefix apps/web
+      - run: npm test --prefix apps/web
+      - run: npm run build --prefix apps/web
+      - name: Test browser lifecycle on the built station
+        run: |
+          (cd apps/web && npx playwright install --with-deps chromium)
+          python -m uvicorn services.api.main:app --port 8000 > /tmp/station.log 2>&1 &
+          trap 'kill $!' EXIT
+          curl -fsS --retry 12 --retry-delay 2 --retry-connrefused http://127.0.0.1:8000/api/ready
+          npm run e2e --prefix apps/web
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install httpx==0.29.0 pillow==13.0.0
+      - run: docker compose up --build --wait --wait-timeout 120
+      - run: python -m scripts.smoke
+      - if: always()
+        run: docker compose down
