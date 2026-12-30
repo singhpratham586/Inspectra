@@ -17,7 +17,8 @@ from . import db
 router = APIRouter(prefix="/api")
 TTL = 86400
 COOKIE = "inspectra_session"
-TRAINING = os.environ.get("INSPECTRA_TRAINING", "1") == "1"
+SERVERLESS = os.environ.get("VERCEL") == "1"
+TRAINING = not SERVERLESS and os.environ.get("INSPECTRA_TRAINING", "1") == "1"
 ROLES = ("owner", "engineer", "reviewer", "viewer")
 
 
@@ -133,6 +134,9 @@ def clear_expired():
 
 
 def remove_media(ws: str):
+    from . import objects
+
+    objects.delete_workspace(ws)
     if ws.startswith("ws-") and (db.HOME / ws).resolve().parent == db.HOME:
         shutil.rmtree(db.HOME / ws, ignore_errors=True)
 
