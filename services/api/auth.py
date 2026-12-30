@@ -112,7 +112,7 @@ def issue(response: Response, role: str | None = None) -> Session:
         httponly=True,
         samesite="lax",
         max_age=TTL,
-        secure=os.environ.get("INSPECTRA_SECURE") == "1",
+        secure=os.environ.get("INSPECTRA_SECURE", "1" if SERVERLESS else "0") == "1",
     )
     return Session(key, ws, role or "owner", expiry, role is None)
 

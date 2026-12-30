@@ -51,7 +51,12 @@ def infer(image, model, quality, ws=None):
 
 def flags(image):
     values = ml.quality(image)
-    return [key for key in ("blur", "dark") if values[key]]
+    quality = [key for key in ("blur", "dark") if values[key]]
+    if values["brightness"] > 235:
+        quality.append("overexposed")
+    if not 0.9 <= image.width / image.height <= 1.1:
+        quality.append("aspect")
+    return quality
 
 
 @router.get("/preview/{sample}")
@@ -98,9 +103,12 @@ def run(ws, key, model_id=None, uploaded=None, stream=None):
         other = station["shadow"] if model["id"] == station["active"] else None
         shadow = registry.select(conn, ws, other) if other else None
 
+    stages = []
+
     def stage(name, description):
-        with db.transaction(True) as conn:
-            db.event(conn, ws, name, description, model["id"], run_id)
+        # Capture actual stage times. Publish the run atomically and avoid one
+        # network transaction per stage on request-driven hosts.
+        stages.append((ws, db.utc(), name, description, model["id"], run_id))
 
     with capacity():
         stage("acquire", key)
@@ -161,6 +169,11 @@ def run(ws, key, model_id=None, uploaded=None, stream=None):
             if uploaded is not None:
                 objects.put(ws, f"{run_id}-image.png", png)
                 objects.put(ws, f"{run_id}-heatmap.png", map_png)
+            values = ",".join(["(?,?,?,?,?,?)"] * len(stages))
+            conn.execute(
+                "INSERT INTO events(ws,ts,type,detail,model,inspection) VALUES " + values,
+                tuple(value for entry in stages for value in entry),
+            )
             db.event(
                 conn,
                 ws,

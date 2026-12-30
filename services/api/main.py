@@ -25,8 +25,10 @@ WEB = Path(__file__).resolve().parents[2] / "apps" / "web" / "dist"
 logger = logging.getLogger("uvicorn.error")
 
 
-@asynccontextmanager
-async def lifespan(app):
+bootstrap_lock = threading.Lock()
+
+
+def initialize(app):
     registry.bundled.cache_clear()
     registry.bundled()
     storage_ready = not auth.SERVERLESS or db.hosted()
@@ -34,6 +36,18 @@ async def lifespan(app):
         db.initialize()
         auth.clear_expired()
     app.state.storage_ready = storage_ready
+
+
+def warm_function(app):
+    # Some function adapters deliver HTTP requests without an ASGI lifespan.
+    with bootstrap_lock:
+        if not hasattr(app.state, "storage_ready"):
+            initialize(app)
+
+
+@asynccontextmanager
+async def lifespan(app):
+    initialize(app)
     stop = threading.Event()
     workers = []
     if not auth.SERVERLESS:
@@ -91,6 +105,7 @@ def limited(request):
     address = request.client.host if request.client else "unknown"
     path = request.url.path
     limit = {
+        "/api/state": 30,
         "/api/signin": 12,
         "/api/train": 8,
         "/api/reset": 10,
@@ -125,7 +140,10 @@ def check_request(request):
         )
         if int(length) > maximum:
             return reject(413, "Request exceeds the upload budget.")
-    if (request.method == "POST" or request.url.path.startswith("/api/preview/")) and limited(request):
+    new_demo = request.url.path == "/api/state" and auth.COOKIE not in request.cookies
+    if (
+        new_demo or request.method == "POST" or request.url.path.startswith("/api/preview/")
+    ) and limited(request):
         return reject(429, "Action budget reached. Wait one minute before retrying.")
     return None
 
@@ -136,6 +154,8 @@ async def guard(request: Request, call_next):
     correlation = secrets.token_hex(8)
     path = request.url.path
     try:
+        if not hasattr(app.state, "storage_ready"):
+            await asyncio.to_thread(warm_function, app)
         response = check_request(request)
         if (
             response is None

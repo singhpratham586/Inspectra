@@ -167,6 +167,15 @@ async def events(request: Request, after: int = 0):
             for entry in entries:
                 cursor = entry["id"]
                 yield f"id: {cursor}\ndata: {json.dumps(entry)}\n\n"
+                # Pace the latest recorded stage sequence for the UI only.
+                # Older replay batches catch up immediately.
+                if len(entries) <= 7 and entry["type"] in (
+                    "acquire",
+                    "preprocess",
+                    "inference",
+                    "localise",
+                ):
+                    await asyncio.sleep(0.06)
             if time.monotonic() - heartbeat > 12:
                 yield ": heartbeat\n\n"
                 heartbeat = time.monotonic()
