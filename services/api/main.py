@@ -18,6 +18,7 @@ from fastapi.responses import FileResponse, JSONResponse
 import ml
 
 from . import auth, db, inference, media, registry, stream, telemetry
+from . import jobs as job_api
 from .images import MAX_BYTES
 
 WEB = Path(__file__).resolve().parents[2] / "apps" / "web" / "dist"
@@ -37,6 +38,11 @@ async def lifespan(app):
     workers = []
     if not auth.SERVERLESS:
         workers.append(threading.Thread(target=stream.loop, args=(stop,), daemon=True))
+    if auth.TRAINING:
+        from services.worker import supervisor
+
+        supervisor.recover()
+        workers.append(threading.Thread(target=supervisor.loop, args=(stop,), daemon=True))
     for worker in workers:
         worker.start()
     try:
@@ -53,7 +59,14 @@ app = FastAPI(
     lifespan=lifespan,
     description="Synthetic flange inspection. GET /api/state first to issue a demo cookie.",
 )
-for routes in (auth.router, registry.router, media.router, inference.router, stream.router):
+for routes in (
+    auth.router,
+    registry.router,
+    media.router,
+    inference.router,
+    stream.router,
+    job_api.router,
+):
     app.include_router(routes)
 
 
@@ -181,7 +194,7 @@ def log_error(request, status, correlation):
             with db.transaction(True) as conn:
                 db.event(conn, user.ws, "error", f"Inference HTTP {status} · {correlation}")
     except Exception:
-        logger.warning("Could not record failure for %s", correlation)
+        logger.exception("Could not record failure for %s", correlation)
 
 
 @app.get("/api/health")
